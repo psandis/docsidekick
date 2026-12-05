@@ -85,6 +85,37 @@ describe("page server", () => {
   });
 });
 
+describe("a question sent in parts", () => {
+  it("keeps a letter that is split between two", async () => {
+    let heard;
+    const own = createPageServer({
+      settings: defaults,
+      web: join(root, defaults.folders.web),
+      decide: async (question) => {
+        heard = question;
+        return { kind: "unknown", reason: "model", passages: [] };
+      },
+      write: createWriter(defaults.writer, defaults.messages),
+      topics: [],
+    });
+    await new Promise((done) => own.listen(0, "127.0.0.1", done));
+    const body = Buffer.from('{"question":"älä unohda"}');
+    const cut = body.indexOf(0xc3) + 1;
+    await new Promise((done, failed) => {
+      const sent = request(
+        { port: own.address().port, host: "127.0.0.1", method: "POST", path: "/ask", headers: { host: "localhost" } },
+        (response) => response.resume().on("end", done),
+      );
+      sent.on("error", failed);
+      sent.write(body.subarray(0, cut));
+      setTimeout(() => sent.end(body.subarray(cut)), 50);
+    });
+    own.closeAllConnections();
+    own.close();
+    assert.equal(heard, "älä unohda");
+  });
+});
+
 describe("limit", () => {
   it("opens again after a minute", () => {
     let time = 0;

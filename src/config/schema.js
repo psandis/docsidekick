@@ -70,7 +70,17 @@ const share = (value) => (Number.isFinite(value) && value >= 0 && value <= 1 ? n
 /** @type {Rule} */
 const amounts = (value) => (Array.isArray(value) && value.every((item) => amount(item) === null) ? null : "kindAmounts");
 
+/** @type {Rule} */
+const commands = (value) =>
+  Array.isArray(value) &&
+  value.every(
+    (item) => text(item?.label) === null && text(item.command) === null && Object.keys(item).length === 2,
+  )
+    ? null
+    : "kindCommands";
+
 const textFields = (...names) => Object.fromEntries(names.map((name) => [name, text]));
+const tool = textFields("name", "title", "description");
 const colourFields = (...names) => Object.fromEntries(names.map((name) => [name, colour]));
 
 // What the person running the program is told
@@ -130,6 +140,16 @@ const messages = textFields(
   "limitsCounted",
   "limitsOnOthers",
   "limitsHow",
+  "kindCommands",
+  "mcpReady",
+  "connectIntro",
+  "connectJson",
+  "connectCommand",
+  "connectPrivacy",
+  "connectName",
+  "ownUnread",
+  "passageCut",
+  "vectorsUnsaved",
   "openYourself",
   "vectors",
   "vectorsUnusable",
@@ -143,6 +163,19 @@ export const shape = {
   folders: textFields("demo", "own", "models", "cache", "web"),
   cache: textFields("vectors"),
   start: { openBrowser: yesOrNo, browser: { darwin: texts, linux: texts, win32: texts }, address: text },
+  mcp: {
+    name: text,
+    results: count,
+    maxResults: count,
+    maxPassageCharacters: count,
+    cut: text,
+    instructions: text,
+    search: tool,
+    list: tool,
+    read: tool,
+    noPassage: text,
+    commands,
+  },
   limits: {
     questions: text,
     answeredShare: share,
@@ -161,8 +194,17 @@ export const shape = {
     maxFileBytes: count,
     maxFiles: count,
   },
-  model: { name: text, precision: text, pooling: text, closestTexts: count, address: text, revision: text, files },
-  install: { packages: text, marker: text, platformBinaries: text, unused: texts, downloads: text },
+  model: {
+    name: text,
+    precision: text,
+    pooling: text,
+    closestTexts: count,
+    address: text,
+    revision: text,
+    fetchSeconds: count,
+    files,
+  },
+  install: { packages: text, platformBinaries: text, unused: texts, downloads: text },
   decider: {
     sure: amount,
     lead: amount,

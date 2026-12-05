@@ -6,7 +6,7 @@ Q: Can an AI assistant search my documents?
 Q: What is the MCP connection?
 Q: Can I connect it to my AI tool?
 
-Not yet. A connection through MCP, the Model Context Protocol, is planned. It is an open standard, so any assistant that supports it could search and read the documents with tools that change nothing.
+Yes, through MCP, the Model Context Protocol. It is an open standard, so an assistant that supports it can search and read the documents with tools that change nothing. Run node tools/connect.js in the project folder: it prints what to copy to your assistant. The passages the assistant reads are sent to whoever runs its model.
 
 ## Letting a model word the answers
 

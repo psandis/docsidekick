@@ -13,7 +13,7 @@ docsidekick is an open answering tool for a set of documents. You ask a question
 Q: Is docsidekick finished?
 Q: What state is the project in?
 
-docsidekick is being built. It runs on your own computer. It is not yet published, and some planned parts, such as a connection for assistants, do not exist yet.
+docsidekick is an early version. It runs on your own computer and has been tried on macOS. Linux and Windows have not been tested.
 
 ## Is it a language model
 

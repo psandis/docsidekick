@@ -21,6 +21,12 @@ const prompt = (rules, question, passages) =>
       .join("\n\n"),
   });
 
+const bare = (text) => text.replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
+
+// Models add a full stop, quotes or a reason to the word they were asked to reply with
+const findsNoAnswer = (text, word) =>
+  bare(text) === bare(word) || (text.startsWith(word) && !/^[\p{L}\p{N}]/u.test(text.slice(word.length)));
+
 // A model behind an interface of the kind OpenAI offers, also offered by others and by runners
 // on one's own computer. It is given the question and the chosen passages, and no tools. If it
 // cannot be asked, the passages are quoted as without it.
@@ -58,7 +64,7 @@ const compatible = (rules, messages, { fetch: send, env, log }) => {
       if (!response.ok) throw new Error(String(response.status));
       const text = (await response.json()).choices?.[0]?.message?.content?.trim();
       if (!text) throw new Error(messages.writerEmpty);
-      if (text === rules.noAnswer) return { kind: "unknown", passages: [] };
+      if (findsNoAnswer(text, rules.noAnswer)) return { kind: "unknown", passages: [] };
       return { kind: "answer", text, passages: decision.passages.map(shown) };
     } catch (error) {
       // Neither the question nor the key is written to the log

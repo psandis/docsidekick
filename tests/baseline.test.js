@@ -16,6 +16,12 @@ const models = join(root, settings.folders.models);
 const missing = !existsSync(join(models, settings.model.name)) && "the model has not been fetched";
 
 describe("with the model", { skip: missing }, () => {
+  it("knows when only the beginning of a text would be read", async () => {
+    const embed = await createEmbedder(settings.model, models, settings.messages);
+    assert.equal(embed.cuts("A short passage."), false);
+    assert.equal(embed.cuts("word ".repeat(600)), true);
+  });
+
   it("replies to every saved question exactly as measured", async () => {
     const embed = await createEmbedder(settings.model, models, settings.messages);
     const { passages: read } = readFolder(demo, settings.documents, settings.messages);

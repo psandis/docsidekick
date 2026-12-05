@@ -9,7 +9,7 @@ It is a search that understands other wordings moderately well. It is not a chat
 | What | Need |
 | --- | --- |
 | [Node.js](https://nodejs.org) | 22.12 or newer. Nothing else is installed by hand |
-| Disk | About 152 MB after the first start: libraries 129 MB, model 23 MB (measured on macOS) |
+| Disk | About 178 MB after the first start: libraries 155 MB, model 23 MB (measured on macOS) |
 | Memory | About 170 to 290 MB while running |
 | Network | Only for the first start |
 | Graphics card | Not needed |
@@ -59,7 +59,7 @@ Put the folder on a static web host.
 | --- | --- |
 | Write `Q:` lines in the words people use | A listed question always gets that answer, and they help other wordings most |
 | One subject under each heading | The passage is shown as a whole |
-| Keep a passage under about 150 words | The model reads at most 256 tokens, the rest is not compared |
+| Keep a passage under about 150 words | The model's makers set 256 tokens. Beyond 512 the rest is not compared, and the start says which passage is too long |
 | Write whole sentences that make sense alone | The passage is quoted as it is |
 
 `Q:` lines are optional. The same question under two headings stops the start and names both places.
@@ -119,6 +119,34 @@ Set the key, then start: `export MODEL_API_KEY=...` (macOS, Linux), `$env:MODEL_
 
 **With a service, your question and the found passages leave your computer and may cost money.** The page says so. Set a spending limit at the provider.
 
+## Use it from an assistant (MCP)
+
+An assistant that supports the [Model Context Protocol](https://modelcontextprotocol.io/) can search your documents with the same meaning search, and words the answer itself. No key is needed for docsidekick.
+
+1. Start docsidekick once with `npm start`, so that everything is installed.
+2. In the project folder run:
+
+   ```sh
+   node tools/connect.js
+   ```
+
+   It prints the settings for assistants that are set up with a JSON file, and a command for Claude Code, both with full paths. It changes nothing. Name a folder to connect other documents: `node tools/connect.js /path/to/folder`.
+3. Copy the part your assistant needs, and restart the assistant.
+
+The assistant starts `node tools/mcp.js <folder>` itself (`npm run mcp` shows the same for a person). `npm run connect` is the same as step 2.
+
+| Tool | Does |
+| --- | --- |
+| `search_documents` | Finds the passages closest in meaning, with file, line and a score from 0 to 1 |
+| `list_documents` | Lists the documents and their headings |
+| `read_passage` | Reads the passage under a heading |
+
+All three only read. Restart the assistant after changing documents. Run `connect` again after moving the project or updating Node.
+
+**The passages an assistant reads are sent to whoever runs its model.** Connect only documents that may be sent there.
+
+Checked on 2026-12-05 with the client of the official MCP library, and the printed command showed as connected in Claude Code on macOS. How well an assistant answers with it has not been measured, and other assistants have not been tried.
+
 ## How good is it
 
 Measured on 2026-12-05 on the 18 passages of the demo, with `node tools/measure.js`:
@@ -126,7 +154,7 @@ Measured on 2026-12-05 on the 18 passages of the demo, with `node tools/measure.
 ```text
 listed questions: 45 of 45
 32 other wordings: 14 answered right, 13 offered right, 0 answered wrong, 5 missed
-17 traps: 3 answered, 7 shown choices, 7 told "I do not know"
+17 traps: 3 answered, 6 shown choices, 8 told "I do not know"
 ```
 
 In words: asked differently, it answers directly less than half of the time, and usually the person has to pick. **3 of 17 questions that the documents do not cover were still answered.** The aim was at most 1.
@@ -165,16 +193,16 @@ At least 10 of the first kind and 5 of the second are needed, and more is better
 ```text
 Limits now: sure 0.38, lead 0.08, offer 0.22
   32 answerable: 14 answered right, 13 offered right, 0 answered wrong, 5 missed
-  17 uncovered: 3 answered, 7 shown choices, 7 told "I do not know"
-Proposed limits: sure 0.486, lead 0, offer 0.223
-  32 answerable: 8 answered right, 19 offered right, 0 answered wrong, 5 missed
+  17 uncovered: 3 answered, 6 shown choices, 8 told "I do not know"
+Proposed limits: sure 0.486, lead 0, offer 0.22
+  32 answerable: 7 answered right, 20 offered right, 0 answered wrong, 5 missed
   17 uncovered: 1 answered, 8 shown choices, 8 told "I do not know"
 The same rule, counted on questions that did not help to choose (nearer to real use):
-  32 answerable: 5 answered right, 22 offered right, 0 answered wrong, 5 missed
+  32 answerable: 3 answered right, 24 offered right, 0 answered wrong, 5 missed
   17 uncovered: 1 answered, 8 shown choices, 8 told "I do not know"
 ```
 
-**Fewer wrong answers cost direct answers:** here two fewer uncovered questions are answered, and 6 to 9 more of the right ones have to be picked from choices. To use the proposal, put the printed `decider` line in `private/settings.json`. The demo keeps its current limits.
+**Fewer wrong answers cost direct answers:** here two fewer uncovered questions are answered, and 7 to 11 more of the right ones have to be picked from choices. To use the proposal, put the printed `decider` line in `private/settings.json`. The demo keeps its current limits.
 
 ## Capacity and load
 
@@ -260,6 +288,7 @@ Do not edit these. `settings/local.json` changes the groups `writer`, `server` a
 | `model.closestTexts` | 2 | Texts whose mean is a passage's score |
 | `model.address` | Hugging Face | Where model files are fetched from |
 | `model.revision` | a fixed version | The version fetched |
+| `model.fetchSeconds` | 300 | Longest time to fetch one file |
 | `model.files` | four files | Their names and checksums |
 | `folders.demo` | content | Demo documents |
 | `folders.own` | private | Your documents |
@@ -271,10 +300,20 @@ Do not edit these. `settings/local.json` changes the groups `writer`, `server` a
 | `start.browser` | per system | The command that opens it |
 | `start.address` | localhost | The address opened |
 | `install.packages` | node_modules | Nothing outside this is ever trimmed |
-| `install.marker` | a package file | Its absence means: install |
 | `install.platformBinaries` | the model engine's folder | Engines of other systems are removed here |
 | `install.unused` | the browser engine | Packages removed after installing |
 | `install.downloads` | npm | Download folder in the cache, removed after installing |
+| `mcp.name` | docsidekick | Name of the connection |
+| `mcp.results` | 5 | Passages given for a search |
+| `mcp.maxResults` | 10 | Most an assistant may ask for |
+| `mcp.maxPassageCharacters` | 4000 | Longer passages are cut |
+| `mcp.cut` | [cut] | Marks a cut passage |
+| `mcp.instructions` | stay with the passages | What assistants are told about the tools |
+| `mcp.search` | search_documents | Name and description of the search tool |
+| `mcp.list` | list_documents | Name and description of the listing tool |
+| `mcp.read` | read_passage | Name and description of the reading tool |
+| `mcp.noPassage` | a sentence | Said when no passage starts on the line |
+| `mcp.commands` | Claude Code | Ready commands that `connect` prints |
 | `limits.questions` | questions.json | Your questions, beside your documents |
 | `limits.answeredShare` | 0.06 | Share of uncovered questions that may be answered |
 | `limits.offeredShare` | 0.5 | Share of uncovered questions that may be shown choices |
@@ -294,6 +333,8 @@ Do not edit these. `settings/local.json` changes the groups `writer`, `server` a
 | `npm start` | Installs and fetches what is missing, starts, opens the browser |
 | `npm run serve` | Starts without installing or fetching |
 | `npm run limits` | Proposes the limits from your questions |
+| `npm run connect` | Prints how to connect an assistant over MCP |
+| `npm run mcp` | The server an assistant starts |
 | `npm test` | The tests |
 | `node tools/measure.js` | Counts the replies to the demo's question sets. `--save` stores them for the tests |
 
@@ -347,6 +388,7 @@ Report a security problem privately to the repository owner.
 | `src/decider/` | The only place that chooses the kind of reply |
 | `src/writers/` | Words a reply from chosen passages |
 | `src/limits/` | Proposes the limits from questions |
+| `src/mcp/` | The tools for assistants and how to connect them |
 | `src/server/` | The local page and `POST /ask` |
 | `src/install/` | Fetches the model, trims the install, opens the browser |
 | `src/text/` | Puts values into texts |
@@ -361,8 +403,8 @@ npm test
 ```
 
 ```text
-ℹ tests 71
-ℹ pass 71
+ℹ tests 85
+ℹ pass 85
 ℹ fail 0
 ℹ skipped 0
 ```
@@ -370,7 +412,6 @@ npm test
 ## Not built
 
 - A writer for Anthropic's Claude
-- A connection for assistants through MCP
 - Publishing for other people to use over a network
 
 ## Licences
@@ -381,6 +422,7 @@ The program is under the [MIT licence](LICENSE).
 | --- | --- |
 | Model `all-MiniLM-L6-v2` | Apache 2.0 |
 | `@huggingface/transformers` 4.3.2, `sharp` | Apache 2.0 |
+| `@modelcontextprotocol/sdk` 1.32.2, `zod` 4.6.7 | MIT |
 | `onnxruntime-node` | MIT |
 | `libvips`, installed with `sharp` | LGPL 3.0 or later |
 | Other installed packages | MIT, Apache 2.0, BSD 3-Clause, ISC, CC0 |

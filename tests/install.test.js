@@ -7,6 +7,7 @@ import { after, describe, it } from "node:test";
 import { loadDefaults } from "../src/config/load.js";
 import { openBrowser } from "../src/install/browser.js";
 import { ensureModel } from "../src/install/model.js";
+import { missingPackages } from "../src/install/packages.js";
 import { trimInstall } from "../src/install/trim.js";
 
 const settings = loadDefaults(join(import.meta.dirname, ".."));
@@ -15,7 +16,7 @@ const folder = mkdtempSync(join(tmpdir(), "docsidekick-install-"));
 after(() => rmSync(folder, { recursive: true, force: true }));
 
 const sha = (text) => createHash("sha256").update(text).digest("hex");
-const model = { name: "m", revision: "r1", address: "https://example.invalid/{name}/{revision}/{file}", files: [{ path: "onnx/a.bin", sha256: sha("right") }] };
+const model = { name: "m", revision: "r1", fetchSeconds: 1, address: "https://example.invalid/{name}/{revision}/{file}", files: [{ path: "onnx/a.bin", sha256: sha("right") }] };
 const quietly = async (work) => {
   const log = console.log;
   console.log = () => {};
@@ -53,6 +54,39 @@ describe("model files", () => {
     await quietly(() => ensureModel(model, home, messages, answers("right")));
     writeFileSync(join(home, "m", "onnx", "a.bin"), "spoiled");
     assert.deepEqual(await quietly(() => ensureModel(model, home, messages, answers("right"))), ["onnx/a.bin"]);
+  });
+});
+
+describe("a stalled download", () => {
+  it("ends", async () => {
+    const stalled = (_address, { signal }) =>
+      new Promise((_done, failed) => {
+        const keep = setTimeout(() => {}, 5000);
+        signal.addEventListener("abort", () => {
+          clearTimeout(keep);
+          failed(signal.reason);
+        });
+      });
+    await assert.rejects(quietly(() => ensureModel(model, join(folder, "stalled"), messages, stalled)), /could not be fetched/);
+  });
+});
+
+describe("installed libraries", () => {
+  it("are missed when new in the project or in another version", () => {
+    const root = join(folder, "libraries");
+    mkdirSync(join(root, "node_modules", "old"), { recursive: true });
+    writeFileSync(join(root, "node_modules", "old", "package.json"), '{"version":"1.0.0"}');
+    const wants = (dependencies) => {
+      writeFileSync(join(root, "package.json"), JSON.stringify({ dependencies }));
+      return missingPackages(root, "node_modules");
+    };
+    assert.deepEqual(wants({ old: "1.0.0" }), []);
+    assert.deepEqual(wants({ old: "1.0.0", added: "2.0.0" }), ["added"]);
+    assert.deepEqual(wants({ old: "1.1.0" }), ["old"]);
+  });
+
+  it("are all there in this project", () => {
+    assert.deepEqual(missingPackages(join(import.meta.dirname, ".."), "node_modules"), []);
   });
 });
 

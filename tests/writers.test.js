@@ -82,6 +82,17 @@ describe("compatible writer", () => {
     assert.deepEqual(await writer().write("q", judged), { kind: "unknown", passages: [] });
   });
 
+  it("understands no answer also with a full stop, quotes or a reason", async () => {
+    for (const content of ["NONE.", '"none"', "NONE - the passages say nothing of it"]) {
+      reply = says(content);
+      assert.equal((await writer().write("q", judged)).kind, "unknown", content);
+    }
+    for (const content of ["None of the parts costs money [a.md:3].", "NONETHELESS it is free."]) {
+      reply = says(content);
+      assert.equal((await writer().write("q", judged)).kind, "answer", content);
+    }
+  });
+
   it("asks nothing for a listed question, a greeting or no passages", async () => {
     const { write } = writer();
     await write("q", { kind: "answer", reason: "listed", passages: [passage] });

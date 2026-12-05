@@ -1,16 +1,95 @@
 # Changelog
 
+Times are CET.
+
 ## 2026-12-05
 
-### Added
+### 22:16 Fixes after a code review
 
-- Answering from Markdown and text documents with a small model on your own computer
-- Listed `Q:` questions, choices when unsure, and "I do not know"
-- A local page and `POST /ask`
-- Settings, texts and messages in data files, changeable for each document folder and checked
-- Saved vectors, made again only for new or changed texts
-- One step start for macOS, Linux and Windows, with install, model fetch by checksum and a trimmed install
-- Demo documents about docsidekick, with question sets and a measuring command
-- A model can word the answers: a service with an OpenAI compatible interface, also one on your own computer, set in `settings/local.json`
-- `npm run limits` proposes the limits of answering from your own questions
-- README, tests and MIT licence
+- `npm start` installs again when the project asks for a library or version that is not installed
+- A letter split between two parts of a request is no longer spoiled
+- A model's "no answer" is understood also with a full stop, quotes or a reason
+- A passage too long for the model is told about at start, and the README states the real limit
+- A stalled model download ends after a time limit
+- Failing to save vectors no longer stops the program
+- Files in `private` that cannot be read are told about instead of silently showing the demo
+
+### 22:03 Assistant connection
+
+- Added a server for assistants over MCP with three tools that only read: `search_documents`, `list_documents` and `read_passage`
+- Added `node tools/connect.js`, which prints how to connect an assistant and changes nothing
+- Added `tools/documents.js`, shared by the tools
+- Added the libraries `@modelcontextprotocol/sdk` 1.32.2 and `zod` 4.6.7
+- Corrected demo documents that said the connection did not exist
+
+### 22:01 First commit (`cf8b0ad`)
+
+- Fixed `.gitignore`, which would have left `src/cache` out of the commit
+
+### 21:56 Limits from your own questions
+
+- Added `npm run limits`, which proposes the limits of answering and changes nothing
+
+### 21:49 A model can word the answers
+
+- Added a writer for services and local runners with an OpenAI compatible interface
+- Added `settings/local.json` for settings of one computer, ignored by Git
+- The passages are quoted when the model cannot be asked, and the page says when text is sent away
+- Tested against a stand-in service only
+
+### 21:42 Documentation
+
+- Added the README with measured capacity, load and quality, the licence and this changelog
+- Added a test that fails when a setting, part or script is missing from the README
+
+### 21:33 Start files
+
+- Added `start.command`, `start.sh` and `start.bat`, and the browser opens by itself
+- Windows and Linux have not been tested
+
+### 21:22 One step install
+
+- Added `npm start`: installs, removes what the computer does not need, fetches the model from a fixed version and checks it
+
+### 21:16 Saved vectors
+
+- Vectors of document texts are saved and made again only for new or changed texts
+
+### 21:12 Texts and values out of the code
+
+- Moved messages, paths and colours to the settings files
+- Added a test that fails when a sentence or a colour appears in the code
+
+### 20:40 Measuring and truthful demo documents
+
+- Added `node tools/measure.js`
+- Rewrote demo documents that described things that did not exist
+
+### 20:35 Page
+
+- Added the local server with limits on requests, and the page with the look of psandis.github.io
+
+### 20:31 Search and decision
+
+- Added the model, the index and the one place that decides between an answer, choices and "I do not know"
+- The program gave the same reply as the experiment to all 49 saved questions
+
+### 20:26 Settings and reading
+
+- Added checked settings files and the reading of Markdown with `Q:` lines
+
+### 17:08 to 18:32 Experiments
+
+- Word vectors of about 1.7 MB: 2 of 32 questions answered directly. Rejected
+- The small model `all-MiniLM-L6-v2`: chosen
+- Other models, full precision and a reranker were no better
+- Scoring a passage by its two closest texts raised direct answers from 6 to 14 of 32
+
+### 16:13 New start
+
+- Started again from an empty folder after the first version was deleted
+
+### 01:54 to 15:19 First version (deleted)
+
+- A word search with a command line, a chat, a web page and an MCP server. It did not understand questions in other words
+- Nothing of it was published

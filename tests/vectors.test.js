@@ -54,6 +54,14 @@ describe("saved vectors", () => {
     assert.equal((await start(path, ["alpha"])).reused, 1);
   });
 
+  it("give a failure to save back instead of stopping", async () => {
+    const file = join(folder, "a-file");
+    writeFileSync(file, "x");
+    const vectors = openVectors(join(file, "vectors.bin"), "model one", embed);
+    await vectors.embed("alpha");
+    assert.ok(vectors.save() instanceof Error);
+  });
+
   it("do not hold the texts, and never hold questions", async () => {
     const file = join(folder, "private.bin");
     const vectors = openVectors(file, "model one", embed);

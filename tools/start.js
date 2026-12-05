@@ -1,10 +1,11 @@
 // One command from a fresh copy to the page: installs and fetches what is missing, then serves
 //   npm start
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { loadDefaults } from "../src/config/load.js";
 import { ensureModel } from "../src/install/model.js";
+import { missingPackages } from "../src/install/packages.js";
 import { trimInstall } from "../src/install/trim.js";
 import { fill } from "../src/text/fill.js";
 
@@ -27,7 +28,7 @@ try {
     throw new Error(fill(messages.nodeTooOld, { needed, found: process.versions.node }));
   }
 
-  if (!existsSync(join(root, install.marker))) {
+  if (missingPackages(root, install.packages).length > 0) {
     console.log(messages.installing);
     const downloads = join(root, folders.cache, install.downloads);
     // Windows runs npm through its shell, which would split a path that has spaces

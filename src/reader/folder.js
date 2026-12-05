@@ -55,6 +55,13 @@ export function readFolder(folder, rules, messages) {
   return { files, passages, skipped };
 }
 
+// Whether something was put in your own folder although nothing in it can be read
+export function unreadOwn(root, settings) {
+  const own = join(root, settings.folders.own);
+  if (!existsSync(own) || listFiles(own, settings.documents, settings.messages).files.length > 0) return false;
+  return readdirSync(own).some((name) => !name.startsWith("."));
+}
+
 // Your own documents when there are any, otherwise the demo
 export function chooseFolder(root, settings) {
   const own = join(root, settings.folders.own);

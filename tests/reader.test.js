@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import { loadDefaults } from "../src/config/load.js";
-import { chooseFolder, readFolder } from "../src/reader/folder.js";
+import { chooseFolder, readFolder, unreadOwn } from "../src/reader/folder.js";
 import { readMarkdown } from "../src/reader/markdown.js";
 
 const root = join(import.meta.dirname, "..");
@@ -61,6 +61,20 @@ describe("folder", () => {
     mkdirSync(join(home, "private"));
     writeFileSync(join(home, "private", "a.md"), "## A\nText.");
     assert.equal(chooseFolder(home, settings), join(home, "private"));
+  });
+});
+
+describe("your own folder", () => {
+  it("is told about when nothing in it can be read", () => {
+    const home = mkdtempSync(join(folder, "unread-"));
+    assert.equal(unreadOwn(home, settings), false);
+    mkdirSync(join(home, "private"));
+    writeFileSync(join(home, "private", ".hidden"), "x");
+    assert.equal(unreadOwn(home, settings), false);
+    writeFileSync(join(home, "private", "handbook.docx"), "x");
+    assert.equal(unreadOwn(home, settings), true);
+    writeFileSync(join(home, "private", "a.md"), "## A\nText.");
+    assert.equal(unreadOwn(home, settings), false);
   });
 });
 

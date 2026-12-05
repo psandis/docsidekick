@@ -131,8 +131,8 @@
       "question": "Which method does the search use?",
       "kind": "choice",
       "passages": [
-        "5-assistants-and-ai.md | Using it from an AI assistant",
         "3-how-it-works.md | Understanding a question",
+        "5-assistants-and-ai.md | Using it from an AI assistant",
         "1-about.md | What is docsidekick"
       ]
     },
@@ -248,7 +248,8 @@
       "kind": "choice",
       "passages": [
         "4-privacy-and-publishing.md | Where your data goes",
-        "5-assistants-and-ai.md | Letting a model word the answers"
+        "5-assistants-and-ai.md | Letting a model word the answers",
+        "5-assistants-and-ai.md | Using it from an AI assistant"
       ]
     }
   ],
@@ -349,10 +350,8 @@
     },
     {
       "question": "When does the library open on Sunday?",
-      "kind": "choice",
-      "passages": [
-        "1-about.md | Is it finished"
-      ]
+      "kind": "unknown",
+      "passages": []
     },
     {
       "question": "Can you book me a flight to Tokyo?",

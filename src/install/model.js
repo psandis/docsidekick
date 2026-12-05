@@ -19,7 +19,8 @@ export async function ensureModel(model, folder, messages, fetcher = fetch) {
     const address = fill(model.address, { name: model.name, revision: model.revision, file: path });
     let data;
     try {
-      const response = await fetcher(address);
+      // A stalled download must end, or the start would wait for ever
+      const response = await fetcher(address, { signal: AbortSignal.timeout(model.fetchSeconds * 1000) });
       if (!response.ok) throw new Error(String(response.status));
       data = Buffer.from(await response.arrayBuffer());
     } catch (error) {

@@ -64,9 +64,16 @@ export function openVectors(path, identity, embed) {
       used.set(key, vector);
       return vector;
     },
-    // Only what was asked for is kept: vectors of removed texts go
+    // Only what was asked for is kept: vectors of removed texts go. Saving only makes the next
+    // start faster, so a failure is given back to be told and nothing stops.
     save() {
-      if (counts.made > 0 || used.size !== saved.size) write(path, identity, used);
+      if (counts.made === 0 && used.size === saved.size) return null;
+      try {
+        write(path, identity, used);
+        return null;
+      } catch (error) {
+        return error;
+      }
     },
   };
 }

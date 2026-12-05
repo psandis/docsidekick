@@ -11,6 +11,7 @@ const ALLOWED = {
   embedder: ["text"],
   cache: [],
   limits: [],
+  mcp: ["text"],
   install: ["text"],
   index: ["reader"],
   decider: ["reader"],

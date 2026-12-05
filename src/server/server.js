@@ -30,13 +30,16 @@ function pageFiles(folder) {
   return files;
 }
 
+// The parts are joined before they are read as text: a letter may be split between two
 async function readBody(request, limit) {
-  let body = "";
+  const parts = [];
+  let size = 0;
   for await (const part of request) {
-    body += part;
-    if (Buffer.byteLength(body) > limit) return null;
+    size += part.length;
+    if (size > limit) return null;
+    parts.push(part);
   }
-  return body;
+  return Buffer.concat(parts).toString("utf8");
 }
 
 /**

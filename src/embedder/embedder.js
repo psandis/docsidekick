@@ -30,5 +30,8 @@ export async function createEmbedder(model, folder, messages) {
   env.allowRemoteModels = false;
   env.localModelPath = `${folder}${sep}`;
   const extract = await pipeline("feature-extraction", model.name, { dtype: model.precision });
-  return async (text) => (await extract(text, { pooling: model.pooling, normalize: true })).data;
+  const embed = async (text) => (await extract(text, { pooling: model.pooling, normalize: true })).data;
+  // Whether the model would read only the beginning of a text
+  embed.cuts = (text) => extract.tokenizer.encode(text).length > extract.tokenizer.model_max_length;
+  return embed;
 }
