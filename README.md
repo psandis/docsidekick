@@ -46,8 +46,8 @@ Or without a terminal, once the folder is on your computer:
 | System | Do this |
 | --- | --- |
 | macOS | Double click `start.command` |
-| Windows | Double click `start.bat`. **Not tested on Windows** |
-| Linux | `sh start.sh`. **Not tested on Linux** |
+| Windows | Double click `start.bat`. **The file itself has not been tried by hand** |
+| Linux | `sh start.sh`. **The file itself has not been tried by hand** |
 | A terminal | `npm start` |
 
 The first start installs the packages, removes the parts this computer does not need, fetches the model and checks it, and opens `http://localhost:4180` in your browser. From an empty copy this took 8 seconds on a fast connection. Later starts fetch nothing. Stop with Ctrl+C or by closing the window.
@@ -181,8 +181,10 @@ Measured on 2026-12-05 on the 18 passages of the demo, with `node tools/measure.
 ```text
 listed questions: 45 of 45
 32 other wordings: 14 answered right, 13 offered right, 0 answered wrong, 5 missed
-17 traps: 3 answered, 6 shown choices, 8 told "I do not know"
+17 traps: 3 answered, 7 shown choices, 7 told "I do not know"
 ```
+
+That is on an Apple processor. On the Linux and Windows machines of GitHub Actions the same version gave 3 answered, 6 shown choices and 8 told "I do not know": the 8 bit model scores a little differently on another processor.
 
 In words: asked differently, it answers directly less than half of the time, and usually the person has to pick. **3 of 17 questions that the documents do not cover were still answered.** The aim was at most 1.
 
@@ -220,8 +222,8 @@ At least 10 of the first kind and 5 of the second are needed, and more is better
 ```text
 Limits now: sure 0.38, lead 0.08, offer 0.22
   32 answerable: 14 answered right, 13 offered right, 0 answered wrong, 5 missed
-  17 uncovered: 3 answered, 6 shown choices, 8 told "I do not know"
-Proposed limits: sure 0.486, lead 0, offer 0.22
+  17 uncovered: 3 answered, 7 shown choices, 7 told "I do not know"
+Proposed limits: sure 0.486, lead 0, offer 0.221
   32 answerable: 7 answered right, 20 offered right, 0 answered wrong, 5 missed
   17 uncovered: 1 answered, 8 shown choices, 8 told "I do not know"
 The same rule, counted on questions that did not help to choose (nearer to real use):
@@ -397,8 +399,8 @@ Report a security problem privately to the repository owner.
 
 | Place | State |
 | --- | --- |
-| Your own computer | Tested on macOS |
-| Linux, Windows | Expected to work, not tested |
+| macOS | Tests run on GitHub Actions, and used by hand |
+| Linux, Windows | Tests run on GitHub Actions. Starting and the page have not been tried by hand |
 | GitHub Pages, Actions or Codespaces as the server | Not allowed or not possible. The code can be shared on GitHub |
 
 ## Project

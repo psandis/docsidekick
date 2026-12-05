@@ -2,7 +2,12 @@
 
 Times are CET.
 
-## 2026-12-05
+## 0.1.0, 2026-12-05
+
+### 22:28 Published
+
+- First public version on GitHub
+- The comparison of replies allows for another kind of processor: checks pass on Linux, macOS and Windows
 
 ### 22:23 Prepared for GitHub
 
