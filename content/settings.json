@@ -1,0 +1,15 @@
+{
+  "texts": {
+    "headline": "Ask docsidekick.",
+    "headlineAccent": "See the source.",
+    "subtitle": "Questions about this tool, answered from its own documents.",
+    "footer": "© 2026 Petri Sandholm. MIT licence.",
+    "welcome": "Hello. I answer from a set of documents about docsidekick. Pick a topic below, or ask a whole question."
+  },
+  "page": {
+    "links": [
+      { "label": "Portfolio", "url": "https://psandis.github.io/" },
+      { "label": "GitHub", "url": "https://github.com/psandis" }
+    ]
+  }
+}

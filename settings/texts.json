@@ -1,0 +1,23 @@
+{
+  "title": "docsidekick",
+  "mark": "ds",
+  "headline": "Ask your documents.",
+  "headlineAccent": "See the source.",
+  "subtitle": "Ask in your own words, or pick a topic.",
+  "footer": "docsidekick. MIT licence.",
+  "note": "The model runs on this computer. Your questions are not stored or sent anywhere.",
+  "placeholder": "Ask in your own words",
+  "ask": "Ask",
+  "topics": "Topics",
+  "welcome": "Hello. Ask a whole question, or pick a topic below.",
+  "short": "Please ask a whole question, or pick a topic below.",
+  "choice": "I am not sure. Did you mean one of these?",
+  "unknown": "I do not know. The documents do not seem to cover this.",
+  "emptyQuestion": "The question is empty.",
+  "longQuestion": "The question is too long.",
+  "tooMany": "Too many questions at once. Try again in a moment.",
+  "notAllowed": "Not allowed.",
+  "notFound": "Not found.",
+  "unreadable": "The request could not be read.",
+  "failed": "Something went wrong. Try again."
+}

@@ -1,0 +1,20 @@
+{
+  "name": "docsidekick",
+  "version": "0.1.0",
+  "description": "An open tool that answers from your own documents with a small model on your own computer.",
+  "type": "module",
+  "license": "MIT",
+  "author": "psandis",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node tools/start.js",
+    "serve": "node tools/serve.js",
+    "limits": "node tools/limits.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}

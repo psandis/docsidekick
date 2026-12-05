@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><span id="mark" class="mark" aria-hidden="true"></span><span id="title"></span></a>
+  <nav id="links" class="links"></nav>
+</header>
+<div class="intro">
+  <h1><span id="headline"></span> <em id="headline-accent"></em></h1>
+  <p id="subtitle"></p>
+</div>
+<main id="talk" aria-live="polite"></main>
+<section class="dock">
+  <div id="topics" class="topics" role="group"></div>
+  <form id="form">
+    <input id="question" autocomplete="off">
+    <button id="send" type="submit" class="primary"></button>
+  </form>
+  <p id="note"></p>
+</section>
+<footer id="footer"></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

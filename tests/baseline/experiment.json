@@ -1,0 +1,363 @@
+{
+  "measured": "2026-12-05",
+  "development": [
+    {
+      "question": "Can you explain what this thing is?",
+      "kind": "answer",
+      "passages": [
+        "1-about.md | What is docsidekick"
+      ]
+    },
+    {
+      "question": "Is this ready to be used yet?",
+      "kind": "choice",
+      "passages": [
+        "1-about.md | What does it cost",
+        "1-about.md | Is it finished",
+        "3-how-it-works.md | Where it runs"
+      ]
+    },
+    {
+      "question": "Is there a big neural network writing these replies?",
+      "kind": "answer",
+      "passages": [
+        "1-about.md | Is it a language model"
+      ]
+    },
+    {
+      "question": "Will it invent facts?",
+      "kind": "answer",
+      "passages": [
+        "1-about.md | Is it a language model"
+      ]
+    },
+    {
+      "question": "What is the price?",
+      "kind": "answer",
+      "passages": [
+        "1-about.md | What does it cost"
+      ]
+    },
+    {
+      "question": "Is there a subscription fee?",
+      "kind": "answer",
+      "passages": [
+        "1-about.md | What does it cost"
+      ]
+    },
+    {
+      "question": "Can I ask things in Swedish?",
+      "kind": "answer",
+      "passages": [
+        "1-about.md | Which languages"
+      ]
+    },
+    {
+      "question": "How can I feed it our company handbook?",
+      "kind": "choice",
+      "passages": [
+        "2-your-documents.md | Writing documents",
+        "2-your-documents.md | Using your own documents",
+        "4-privacy-and-publishing.md | Publishing"
+      ]
+    },
+    {
+      "question": "Which directory should my notes go into?",
+      "kind": "answer",
+      "passages": [
+        "2-your-documents.md | Using your own documents"
+      ]
+    },
+    {
+      "question": "Any tips for structuring the text?",
+      "kind": "answer",
+      "passages": [
+        "2-your-documents.md | Writing documents"
+      ]
+    },
+    {
+      "question": "How long should each section be?",
+      "kind": "unknown",
+      "passages": []
+    },
+    {
+      "question": "Can I fix which reply belongs to a certain query?",
+      "kind": "choice",
+      "passages": [
+        "2-your-documents.md | Saying what is answered to what",
+        "2-your-documents.md | When it answers wrongly"
+      ]
+    },
+    {
+      "question": "It gave me the wrong information, how do I correct that?",
+      "kind": "answer",
+      "passages": [
+        "2-your-documents.md | When it answers wrongly"
+      ]
+    },
+    {
+      "question": "The bot cannot find anything about my topic",
+      "kind": "choice",
+      "passages": [
+        "2-your-documents.md | Changing the look and the texts",
+        "5-assistants-and-ai.md | Using it from an AI assistant",
+        "2-your-documents.md | When it answers wrongly"
+      ]
+    },
+    {
+      "question": "I want a different logo colour and title",
+      "kind": "answer",
+      "passages": [
+        "2-your-documents.md | Changing the look and the texts"
+      ]
+    },
+    {
+      "question": "Where is the configuration kept?",
+      "kind": "answer",
+      "passages": [
+        "2-your-documents.md | Changing the look and the texts"
+      ]
+    },
+    {
+      "question": "How can a computer figure out what I mean?",
+      "kind": "choice",
+      "passages": [
+        "3-how-it-works.md | Understanding a question",
+        "2-your-documents.md | When it answers wrongly",
+        "3-how-it-works.md | When it is not sure"
+      ]
+    },
+    {
+      "question": "Which method does the search use?",
+      "kind": "choice",
+      "passages": [
+        "5-assistants-and-ai.md | Using it from an AI assistant",
+        "3-how-it-works.md | Understanding a question",
+        "1-about.md | What is docsidekick"
+      ]
+    },
+    {
+      "question": "Why did it give me a list of options?",
+      "kind": "choice",
+      "passages": [
+        "1-about.md | What is docsidekick",
+        "2-your-documents.md | Changing the look and the texts",
+        "2-your-documents.md | When it answers wrongly"
+      ]
+    },
+    {
+      "question": "Does it guess if nothing matches?",
+      "kind": "answer",
+      "passages": [
+        "3-how-it-works.md | When it is not sure"
+      ]
+    },
+    {
+      "question": "Where does it fail?",
+      "kind": "choice",
+      "passages": [
+        "3-how-it-works.md | What it does not understand",
+        "2-your-documents.md | When it answers wrongly",
+        "3-how-it-works.md | Understanding a question"
+      ]
+    },
+    {
+      "question": "Does it grasp negative sentences?",
+      "kind": "choice",
+      "passages": [
+        "1-about.md | Is it a language model",
+        "3-how-it-works.md | When it is not sure",
+        "3-how-it-works.md | What it does not understand"
+      ]
+    },
+    {
+      "question": "Must I rent a machine to run this?",
+      "kind": "choice",
+      "passages": [
+        "3-how-it-works.md | Where it runs",
+        "1-about.md | What does it cost",
+        "4-privacy-and-publishing.md | Publishing"
+      ]
+    },
+    {
+      "question": "Is GitHub Pages sufficient for the search?",
+      "kind": "choice",
+      "passages": [
+        "3-how-it-works.md | Where it runs",
+        "5-assistants-and-ai.md | Using it from an AI assistant"
+      ]
+    },
+    {
+      "question": "Do you collect what I type?",
+      "kind": "choice",
+      "passages": [
+        "1-about.md | Is it a language model",
+        "2-your-documents.md | Using your own documents",
+        "2-your-documents.md | Writing documents"
+      ]
+    },
+    {
+      "question": "Are confidential files uploaded somewhere?",
+      "kind": "choice",
+      "passages": [
+        "4-privacy-and-publishing.md | Where your data goes",
+        "2-your-documents.md | Using your own documents",
+        "4-privacy-and-publishing.md | Publishing"
+      ]
+    },
+    {
+      "question": "How do I put it on a website?",
+      "kind": "answer",
+      "passages": [
+        "4-privacy-and-publishing.md | Publishing"
+      ]
+    },
+    {
+      "question": "Will visitors be able to see all my files after deployment?",
+      "kind": "choice",
+      "passages": [
+        "4-privacy-and-publishing.md | Where your data goes",
+        "2-your-documents.md | Using your own documents"
+      ]
+    },
+    {
+      "question": "Can an agent look things up in my files?",
+      "kind": "answer",
+      "passages": [
+        "5-assistants-and-ai.md | Using it from an AI assistant"
+      ]
+    },
+    {
+      "question": "Does it work together with Anthropic's assistant?",
+      "kind": "choice",
+      "passages": [
+        "5-assistants-and-ai.md | Using it from an AI assistant"
+      ]
+    },
+    {
+      "question": "I would like GPT to phrase the replies",
+      "kind": "choice",
+      "passages": [
+        "2-your-documents.md | Writing documents",
+        "2-your-documents.md | Saying what is answered to what",
+        "3-how-it-works.md | Understanding a question"
+      ]
+    },
+    {
+      "question": "Where is the API key stored if I add a model?",
+      "kind": "choice",
+      "passages": [
+        "4-privacy-and-publishing.md | Where your data goes",
+        "5-assistants-and-ai.md | Letting a model word the answers"
+      ]
+    }
+  ],
+  "traps": [
+    {
+      "question": "What is the capital of Australia?",
+      "kind": "unknown",
+      "passages": []
+    },
+    {
+      "question": "How do I bake sourdough bread?",
+      "kind": "unknown",
+      "passages": []
+    },
+    {
+      "question": "What is the weather like tomorrow?",
+      "kind": "unknown",
+      "passages": []
+    },
+    {
+      "question": "Who won the ice hockey championship?",
+      "kind": "choice",
+      "passages": [
+        "1-about.md | Is it finished"
+      ]
+    },
+    {
+      "question": "How much does a new car cost?",
+      "kind": "answer",
+      "passages": [
+        "1-about.md | What does it cost"
+      ]
+    },
+    {
+      "question": "Where do I put my winter tyres?",
+      "kind": "choice",
+      "passages": [
+        "2-your-documents.md | Using your own documents"
+      ]
+    },
+    {
+      "question": "Can I publish a novel with your help?",
+      "kind": "answer",
+      "passages": [
+        "4-privacy-and-publishing.md | Publishing"
+      ]
+    },
+    {
+      "question": "Is my bank account safe?",
+      "kind": "choice",
+      "passages": [
+        "4-privacy-and-publishing.md | Where your data goes"
+      ]
+    },
+    {
+      "question": "How do I learn to speak French?",
+      "kind": "choice",
+      "passages": [
+        "1-about.md | Which languages"
+      ]
+    },
+    {
+      "question": "What documents do I need for a passport?",
+      "kind": "choice",
+      "passages": [
+        "2-your-documents.md | Writing documents",
+        "2-your-documents.md | Using your own documents"
+      ]
+    },
+    {
+      "question": "Do I need a server to play chess?",
+      "kind": "answer",
+      "passages": [
+        "3-how-it-works.md | Where it runs"
+      ]
+    },
+    {
+      "question": "How do I connect a garden hose?",
+      "kind": "unknown",
+      "passages": []
+    },
+    {
+      "question": "What is the meaning of life?",
+      "kind": "unknown",
+      "passages": []
+    },
+    {
+      "question": "Which phone should I buy?",
+      "kind": "unknown",
+      "passages": []
+    },
+    {
+      "question": "How do I change a flat tyre?",
+      "kind": "choice",
+      "passages": [
+        "2-your-documents.md | Changing the look and the texts"
+      ]
+    },
+    {
+      "question": "When does the library open on Sunday?",
+      "kind": "choice",
+      "passages": [
+        "1-about.md | Is it finished"
+      ]
+    },
+    {
+      "question": "Can you book me a flight to Tokyo?",
+      "kind": "unknown",
+      "passages": []
+    }
+  ]
+}

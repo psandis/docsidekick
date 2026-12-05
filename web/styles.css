@@ -1,0 +1,61 @@
+/* The look of psandis.github.io. The colours come from the settings. */
+@font-face { font-family: "Bricolage"; src: url("fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "JetBrains"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: radial-gradient(90% 70% at 50% 25%, var(--glow), var(--ink) 80%); color: var(--text); font: 16px/1.5 "Bricolage", "Helvetica Neue", sans-serif; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.site-header { margin: 12px 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 14px; min-height: 64px; border: 1px solid var(--line); border-radius: 100px; background: color-mix(in srgb, var(--ink) 82%, transparent); backdrop-filter: blur(18px); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; white-space: nowrap; }
+.mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--text); color: var(--ink); font-size: 15px; }
+.links { display: flex; gap: 4px; }
+.link { display: flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 100px; font-weight: 600; color: var(--text); text-decoration: none; transition: background 0.2s, color 0.2s; }
+.link small { font: 500 11px "JetBrains", monospace; color: var(--accent); }
+.link:hover { background: var(--text); color: var(--ink); }
+.link:hover small { color: var(--glow); }
+
+.intro, main, .dock { width: 100%; max-width: 880px; margin: 0 auto; padding: 0 16px; }
+.intro { padding-top: 22px; }
+.intro h1 { margin: 0; font-size: clamp(24px, 3.4vw, 38px); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; }
+.intro em { font-style: normal; color: var(--accent); }
+.intro p { margin: 6px 0 0; color: var(--soft); }
+
+main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 18px; padding-bottom: 14px; scrollbar-width: none; }
+.asked { align-self: flex-end; max-width: 85%; margin: 0; padding: 11px 20px; border-radius: 100px; background: var(--accent); color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+.card { align-self: flex-start; max-width: 92%; padding: 18px 22px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(170deg, var(--card), var(--cardDeep)); animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; overflow-wrap: anywhere; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.card h2 { margin: 0 0 8px; font-size: 21px; font-weight: 800; letter-spacing: -0.025em; }
+.card p { margin: 0 0 8px; white-space: pre-line; }
+.card p:last-child { margin-bottom: 0; }
+.card pre { overflow-x: auto; padding: 10px 14px; border-radius: 12px; background: var(--ink); font: 12px "JetBrains", monospace; }
+.card .source { margin-top: 12px; font: 600 12px "JetBrains", monospace; color: var(--accent); }
+.choices { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+.pill { padding: 8px 15px; border: 1px solid var(--line); border-radius: 100px; background: color-mix(in srgb, var(--ink) 70%, transparent); color: var(--text); font-size: 14px; font-weight: 700; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.pill:hover { background: var(--text); border-color: var(--text); color: var(--ink); }
+
+.dock { padding-top: 10px; }
+.topics { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.topics .pill { flex: none; font-size: 13px; padding: 7px 13px; }
+form { display: flex; gap: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 100px; background: color-mix(in srgb, var(--ink) 82%, transparent); }
+form input { flex: 1; min-width: 0; padding: 10px 16px; border: 0; background: transparent; color: var(--text); }
+form input::placeholder { color: var(--soft); }
+.primary { padding: 11px 28px; border: 0; border-radius: 100px; background: var(--accent); color: var(--ink); font-weight: 800; transition: box-shadow 0.25s, transform 0.2s; }
+.primary:hover { transform: translateY(-1px); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent); }
+#note { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--soft); }
+footer { padding: 8px 16px max(10px, env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: var(--soft); }
+
+@media (max-width: 600px) {
+  .link { padding: 8px 9px; font-size: 14px; }
+  .link small { display: none; }
+  .intro { padding-top: 14px; }
+  .intro p { font-size: 13px; }
+  .card { max-width: 100%; }
+  .primary { padding: 11px 20px; }
+}
+@media (max-height: 620px) { .intro p, #note, footer { display: none; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } .primary { transition: none; } }

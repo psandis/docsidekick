@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+# A leading slash means the folder of that name at the top of the project only: src/cache is
+# part of the program
+# Your own documents and this computer's own settings are never committed
+/private/
+/settings/local.json
+# Experiments are never committed
+/experiment/
+# The fetched model and saved vectors are made again when needed
+/models/
+/cache/
+/node_modules/
