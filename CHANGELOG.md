@@ -4,6 +4,11 @@ Times are CET.
 
 ## 2026-12-05
 
+### 22:23 Prepared for GitHub
+
+- README explains why and when to use docsidekick, with a screenshot
+- Added `npm run fetch`, and checks on Linux, macOS and Windows with GitHub Actions
+
 ### 22:16 Fixes after a code review
 
 - `npm start` installs again when the project asks for a library or version that is not installed

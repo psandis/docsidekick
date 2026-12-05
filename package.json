@@ -1,7 +1,11 @@
 {
   "name": "docsidekick",
   "version": "0.1.0",
-  "description": "An open tool that answers from your own documents with a small model on your own computer.",
+  "description": "Ask your own documents. A small model on your computer finds the passage, shows the source, or says it does not know.",
+  "keywords": ["rag", "semantic-search", "knowledge-base", "question-answering", "mcp", "local-ai", "offline", "markdown"],
+  "homepage": "https://github.com/psandis/docsidekick#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/psandis/docsidekick.git" },
+  "bugs": "https://github.com/psandis/docsidekick/issues",
   "type": "module",
   "license": "MIT",
   "author": "psandis",
@@ -11,6 +15,7 @@
   "scripts": {
     "start": "node tools/start.js",
     "serve": "node tools/serve.js",
+    "fetch": "node tools/fetch.js",
     "limits": "node tools/limits.js",
     "mcp": "node tools/mcp.js",
     "connect": "node tools/connect.js",

@@ -1,8 +1,27 @@
 # docsidekick
 
-Answers questions from your own documents with a small open model on your own computer. It quotes the passage and names its source, offers choices when it is not sure, and can say that it does not know. It does not write text of its own. No API keys, no fees, English only.
+[![CI](https://img.shields.io/github/actions/workflow/status/psandis/docsidekick/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/psandis/docsidekick/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-It is a search that understands other wordings moderately well. It is not a chat model that answers anything: read [How good is it](#how-good-is-it) before relying on it.
+Ask your own documents. A small open model on your computer finds the passage, shows where it is from, or says that it does not know.
+
+![docsidekick answering from its own documents](assets/screenshot.png)
+
+It quotes your documents and writes no text of its own, unless you set up a model to word the answers. No API keys, no fees, English only. An assistant that supports MCP can search the same documents.
+
+## Why docsidekick exists
+
+If your documents may be sent to a service and you want the best answers, use ChatGPT, Claude or a similar assistant directly: they understand far better. docsidekick is for the cases where that is not what you want:
+
+| You need | docsidekick |
+| --- | --- |
+| Documents that must not leave your computer | Nothing is sent anywhere while it quotes, or words answers with a model on your own computer |
+| No account and no bill | The search model runs locally |
+| The exact wording, with its source | The passage is quoted. It can still pick the wrong one |
+| To decide what a question is answered with | `Q:` lines under a heading |
+| To see how such a tool works, with honest measurements | Small parts, settings in data files, tests and published results |
+
+It is a search that understands other wordings moderately well, not a chat model that answers anything: read [How good is it](#how-good-is-it) before relying on it.
 
 ## Requirements
 
@@ -15,6 +34,14 @@ It is a search that understands other wordings moderately well. It is not a chat
 | Graphics card | Not needed |
 
 ## Start
+
+```sh
+git clone https://github.com/psandis/docsidekick.git
+cd docsidekick
+npm start
+```
+
+Or without a terminal, once the folder is on your computer:
 
 | System | Do this |
 | --- | --- |
@@ -332,6 +359,7 @@ Do not edit these. `settings/local.json` changes the groups `writer`, `server` a
 | --- | --- |
 | `npm start` | Installs and fetches what is missing, starts, opens the browser |
 | `npm run serve` | Starts without installing or fetching |
+| `npm run fetch` | Only fetches the model |
 | `npm run limits` | Proposes the limits from your questions |
 | `npm run connect` | Prints how to connect an assistant over MCP |
 | `npm run mcp` | The server an assistant starts |
