@@ -57,6 +57,7 @@ console.log(fill(messages.measuredTraps, { all: replies.traps.length, ...traps }
 if (process.argv.includes("--save")) {
   const path = join(root, measure.baseline);
   const measured = new Date().toISOString().slice(0, 10);
-  writeFileSync(path, `${JSON.stringify({ measured, ...replies }, null, 2)}\n`);
+  // The processor is saved too: another kind computes the scores a little differently
+  writeFileSync(path, `${JSON.stringify({ measured, processor: process.arch, ...replies }, null, 2)}\n`);
   console.log(fill(messages.measuredSaved, { path }));
 }

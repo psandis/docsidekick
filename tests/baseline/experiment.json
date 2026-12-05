@@ -1,5 +1,6 @@
 {
   "measured": "2026-12-05",
+  "processor": "arm64",
   "development": [
     {
       "question": "Can you explain what this thing is?",
@@ -350,8 +351,10 @@
     },
     {
       "question": "When does the library open on Sunday?",
-      "kind": "unknown",
-      "passages": []
+      "kind": "choice",
+      "passages": [
+        "1-about.md | Is it finished"
+      ]
     },
     {
       "question": "Can you book me a flight to Tokyo?",

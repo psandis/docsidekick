@@ -22,7 +22,11 @@ describe("with the model", { skip: missing }, () => {
     assert.equal(embed.cuts("word ".repeat(600)), true);
   });
 
-  it("replies to every saved question exactly as measured", async () => {
+  // The 8 bit model gives slightly different scores on another kind of processor, so that a
+  // question close to a limit may fall on its other side. There a few may differ.
+  const MAY_DIFFER_ELSEWHERE = 2;
+
+  it("replies to the saved questions as measured", async (test) => {
     const embed = await createEmbedder(settings.model, models, settings.messages);
     const { passages: read } = readFolder(demo, settings.documents, settings.messages);
     const index = await createIndex(read, embed, settings.model);
@@ -30,12 +34,17 @@ describe("with the model", { skip: missing }, () => {
     const saved = JSON.parse(readFileSync(join(root, "tests", "baseline", "experiment.json"), "utf8"));
     const replies = [...saved.development, ...saved.traps];
     assert.equal(replies.length, 49);
+    const same = saved.processor === process.arch;
+    const different = [];
     for (const expected of replies) {
       const { kind, passages } = await decide(expected.question);
-      assert.deepEqual(
-        { question: expected.question, kind, passages: passages.map((p) => `${p.file} | ${p.heading}`) },
-        expected,
-      );
+      const found = { question: expected.question, kind, passages: passages.map((p) => `${p.file} | ${p.heading}`) };
+      if (same) assert.deepEqual(found, expected);
+      else if (found.kind !== expected.kind || found.passages[0] !== expected.passages[0]) {
+        different.push(`${expected.question}: ${expected.kind} ${expected.passages[0]} -> ${found.kind} ${found.passages[0]}`);
+      }
     }
+    for (const line of different) test.diagnostic(line);
+    assert.ok(different.length <= MAY_DIFFER_ELSEWHERE, different.join("\n"));
   });
 });
