@@ -6,7 +6,7 @@ Times are CET.
 
 ### 14:46 Version 0.2.0
 
-- The README says plainly that every model gets your documents with each question and is told to answer from them only
+- The README tells how each model gets your knowledge base: docsidekick reads the files and gives their text with every question, the same way for all
 - To update from 0.1, run `git pull` and `npm start`, then choose a model
 
 ### 14:43 Choose who reads your documents

@@ -48,12 +48,31 @@ The page opens at `http://localhost:4180` with a demo that answers questions abo
 ## Use your own documents
 
 1. Put `.md`, `.markdown` or `.txt` files in a folder called `private` inside the project. Git ignores it.
-2. Start docsidekick again. Your documents now replace the demo. Do this also after you change them.
+2. Start docsidekick again. Folders inside `private` are read too. Your documents now replace the demo. Do this also after you change them.
 3. Ask. Whichever model you pick, it gets your documents with every question and is told to answer from them only. docsidekick then checks that its quote is really in them.
 
 **All of the documents and each question are sent to the model you use.** The page says who gets them. If they must not leave your computer, choose a model marked "this computer" **before you ask anything**.
 
 All documents together may have 300,000 characters. Hidden files and links are not read.
+
+### How a model gets your knowledge base
+
+The `private` folder is your knowledge base. No model opens it: docsidekick reads the files and gives their text to the model you picked, in the same way for every model. There is nothing to set up, train or upload for each one.
+
+```text
+private/*.md, *.txt  ->  docsidekick  ->  the model you picked  ->  answer and quote
+                              ^                                           |
+                              +------- is the quote in the files? <-------+
+```
+
+| Model | How it gets the text of your documents | Where the text goes |
+| --- | --- | --- |
+| Ollama | With each question, to `localhost` | Stays on this computer |
+| Your own private service | With each question, to its address | Your organisation's service |
+| Claude Code | With each question, through its command. It gets no tools, so it cannot open your files | Anthropic |
+| Claude API, OpenAI, Gemini, Grok | With each question, over https | That service |
+
+Every model also gets the same instructions: answer from these documents only, copy a quote exactly, and give no answer when the documents have none. They are in `answer.instructions` in `settings/defaults.json`.
 
 ### Fixed answers
 
