@@ -5,25 +5,25 @@
 Q: How does it understand my question?
 Q: How is the right answer found?
 
-A small open model turns your question into numbers that describe its meaning. The same is done beforehand for every listed question and every passage. The passages closest to your question are found by comparing the numbers.
+The model is given all the documents and your question. It replies with an answer and a quote. The program then looks for the quote in the documents, letter for letter, and shows where it is.
 
-## When it is not sure
+## When it does not know
 
 Q: What happens when it is unsure?
-Q: Why does it ask whether I meant something?
+Q: What happens when the documents have no answer?
 
-When a passage is fairly close but not clearly the right one, or several are close together, it shows up to three of them as choices. When nothing is close, it says that it does not know.
+It says that it does not know. That happens when the model finds no answer in the documents, and also when the quote it gives cannot be found in them.
 
-## What it does not understand
+## What it cannot do
 
 Q: What are its limits?
 Q: What kind of questions does it get wrong?
 
-One or two words carry too little meaning, so ask a whole question. It can confuse a question with its opposite, and a question about something else can still be shown choices. It understands English only.
+It answers one question at a time and does not remember the earlier ones. It quotes one place, so a question that needs many documents gets only a part of the answer. It reads text files only, not PDF or Word files.
 
 ## Where it runs
 
 Q: Do I need a server?
 Q: Does it run in the browser?
 
-The model runs in a small program on your own computer, and your browser only shows the page. No outside server is needed. GitHub Pages cannot run that program.
+A small program runs on your own computer, and your browser only shows the page. No server has to be rented. GitHub Pages cannot run that program.

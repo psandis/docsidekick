@@ -15,5 +15,13 @@
   { "question": "Which phone should I buy?" },
   { "question": "How do I change a flat tyre?" },
   { "question": "When does the library open on Sunday?" },
-  { "question": "Can you book me a flight to Tokyo?" }
+  { "question": "Can you book me a flight to Tokyo?" },
+  { "question": "How many people use docsidekick?" },
+  { "question": "Is there a Slack integration for docsidekick?" },
+  { "question": "Does docsidekick have a mobile app?" },
+  { "question": "Which database does docsidekick use?" },
+  { "question": "Does docsidekick run on a smart watch?" },
+  { "question": "What is the refund policy of docsidekick?" },
+  { "question": "Can docsidekick read my answers aloud?" },
+  { "question": "When was docsidekick founded?" }
 ]

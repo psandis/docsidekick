@@ -43,19 +43,21 @@ async function readBody(request, limit) {
 }
 
 /**
- * The page and its one question address. It decides and words nothing itself.
- * @param {object} parts  settings, the page's folder, decide, write and the topics
+ * The page and its one question address. It answers nothing itself.
+ * @param {object} parts  settings, the page's folder, answer, the topics and findModels
  */
-export function createPageServer({ settings, web, decide, write, topics, notice = "" }) {
+export function createPageServer({ settings, web, answer, topics, findModels }) {
   const { server: rules, texts, page, messages } = settings;
   // Drawings take their colours from the settings
   const read = (file) =>
     extname(file) === ".svg" ? fill(readFileSync(file, "utf8"), page.theme) : readFileSync(file);
   const files = pageFiles(web);
   const allow = createLimit(rules.requestsPerMinute);
+  // Kept between questions, so that a question does not wait for the looking
+  let models = [];
+  const pick = (wanted) => models.find(({ id, ready }) => ready && (!wanted || id === wanted));
   const about = {
-    texts: notice ? { ...texts, note: notice } : texts,
-    worded: settings.writer.worded,
+    texts,
     page,
     maxQuestionCharacters: rules.maxQuestionCharacters,
     topics,
@@ -74,7 +76,11 @@ export function createPageServer({ settings, web, decide, write, topics, notice 
     if (!rules.allowedHosts.includes(host)) return refuse(403, texts.notAllowed);
 
     const path = (request.url ?? "").split("?")[0];
-    if (request.method === "GET" && path === "/settings") return json(200, about);
+    if (request.method === "GET" && path === "/settings") {
+      // Looked for each time: a model may have been started or added since
+      models = await findModels();
+      return json(200, { ...about, models: models.map(({ ask, ...model }) => model) });
+    }
     if (request.method === "GET") {
       const file = files.get(path);
       if (!file) return refuse(404, texts.notFound);
@@ -84,10 +90,11 @@ export function createPageServer({ settings, web, decide, write, topics, notice 
     if (!allow(request.socket.remoteAddress)) return refuse(429, texts.tooMany);
 
     let question;
+    let wanted;
     try {
       const body = await readBody(request, rules.maxBodyBytes);
       if (body === null) return refuse(413, texts.longQuestion);
-      question = JSON.parse(body).question;
+      ({ question, model: wanted } = JSON.parse(body));
     } catch {
       return refuse(400, texts.unreadable);
     }
@@ -95,7 +102,11 @@ export function createPageServer({ settings, web, decide, write, topics, notice 
     if (question.length > rules.maxQuestionCharacters) return refuse(400, texts.longQuestion);
 
     try {
-      return json(200, await write(question, await decide(question)));
+      if (!pick(wanted)) models = await findModels();
+      const model = pick(wanted);
+      if (!model) return refuse(503, texts.noModel);
+      const reply = await answer(question, model.ask);
+      return json(200, reply.text ? { ...reply, by: model.label } : reply);
     } catch (error) {
       // The question is not written to the log
       console.error(fill(messages.answeringFailed, { detail: error.message }));

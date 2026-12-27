@@ -9,11 +9,8 @@ const text = (value) => (typeof value === "string" && value.length > 0 ? null : 
 const count = (value) => (Number.isInteger(value) && value >= 1 ? null : "kindCount");
 
 /** @type {Rule} */
-const amount = (value) => (Number.isFinite(value) && value >= 0 ? null : "kindAmount");
-
-/** @type {Rule} */
 const texts = (value) =>
-  Array.isArray(value) && value.every((item) => text(item) === null) ? null : "kindTexts";
+  Array.isArray(value) && value.every((item) => typeof item === "string") ? null : "kindTexts";
 
 /** @type {Rule} */
 const colour = (value) => (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? null : "kindColour");
@@ -32,21 +29,6 @@ const links = (value) =>
     : "kindLinks";
 
 /** @type {Rule} */
-const files = (value) =>
-  Array.isArray(value) &&
-  value.length > 0 &&
-  value.every(
-    (file) =>
-      text(file?.path) === null &&
-      !file.path.split("/").includes("..") &&
-      !file.path.startsWith("/") &&
-      /^[0-9a-f]{64}$/.test(file.sha256) &&
-      Object.keys(file).length === 2,
-  )
-    ? null
-    : "kindFiles";
-
-/** @type {Rule} */
 const yesOrNo = (value) => (typeof value === "boolean" ? null : "kindYesOrNo");
 
 /** @type {Rule}  empty, https, or http to this computer */
@@ -56,7 +38,7 @@ const modelAddress = (value) =>
     : "kindModelAddress";
 
 /** @type {Rule} */
-const optionalText = (value) => (typeof value === "string" ? null : "kindText");
+const optionalText = (value) => (typeof value === "string" ? null : "kindTextOrNothing");
 
 /** @type {Rule}  the name of an environment variable, never a key itself */
 const variable = (value) => (typeof value === "string" && /^([A-Z][A-Z0-9_]{0,63})?$/.test(value) ? null : "kindVariable");
@@ -64,23 +46,11 @@ const variable = (value) => (typeof value === "string" && /^([A-Z][A-Z0-9_]{0,63
 /** @type {Rule} */
 const anyGroup = (value) => (typeof value === "object" && value !== null && !Array.isArray(value) ? null : "kindGroup");
 
-/** @type {Rule} */
-const share = (value) => (Number.isFinite(value) && value >= 0 && value <= 1 ? null : "kindShare");
-
-/** @type {Rule} */
-const amounts = (value) => (Array.isArray(value) && value.every((item) => amount(item) === null) ? null : "kindAmounts");
-
-/** @type {Rule} */
-const commands = (value) =>
-  Array.isArray(value) &&
-  value.every(
-    (item) => text(item?.label) === null && text(item.command) === null && Object.keys(item).length === 2,
-  )
-    ? null
-    : "kindCommands";
+export const EACH = Symbol("each");
+const each = (rules) => ({ [EACH]: rules });
+const optional = (rule) => Object.assign((value) => rule(value), { optional: true });
 
 const textFields = (...names) => Object.fromEntries(names.map((name) => [name, text]));
-const tool = textFields("name", "title", "description");
 const colourFields = (...names) => Object.fromEntries(names.map((name) => [name, colour]));
 
 // What the person running the program is told
@@ -95,7 +65,6 @@ const messages = textFields(
   "top",
   "kindText",
   "kindCount",
-  "kindAmount",
   "kindTexts",
   "kindColour",
   "kindLinks",
@@ -105,87 +74,38 @@ const messages = textFields(
   "skippedLink",
   "skippedLarge",
   "skippedMany",
-  "modelMissing",
-  "noWriter",
   "answeringFailed",
   "portInUse",
   "started",
   "read",
   "leftOut",
   "stop",
-  "nodeTooOld",
-  "installing",
-  "installFailed",
-  "trimmed",
-  "fetching",
-  "fetchFailed",
-  "wrongChecksum",
-  "badPath",
-  "kindFiles",
   "kindYesOrNo",
   "kindModelAddress",
   "kindVariable",
   "kindGroup",
-  "writerUnset",
-  "writerNoKey",
-  "writerFailed",
-  "writerEmpty",
-  "kindShare",
-  "kindAmounts",
-  "noQuestions",
-  "badQuestion",
-  "tooFewQuestions",
-  "limitsNow",
-  "limitsProposed",
-  "limitsCounted",
-  "limitsOnOthers",
-  "limitsHow",
-  "kindCommands",
-  "mcpReady",
-  "connectIntro",
-  "connectJson",
-  "connectCommand",
-  "connectPrivacy",
-  "connectName",
   "ownUnread",
-  "passageCut",
-  "vectorsUnsaved",
   "openYourself",
-  "vectors",
-  "vectorsUnusable",
   "measuredListed",
+  "kindTextOrNothing",
+  "documentsTooLong",
+  "noWay",
+  "noCommand",
+  "commandFailed",
   "measuredWordings",
   "measuredTraps",
-  "measuredSaved",
+  "measuredFailed",
+  "modelReady",
+  "modelHere",
+  "modelsNone",
+  "unknownModel",
+  "modelUnset",
+  "thisComputer",
 );
 
 export const shape = {
-  folders: textFields("demo", "own", "models", "cache", "web"),
-  cache: textFields("vectors"),
+  folders: textFields("demo", "own", "web"),
   start: { openBrowser: yesOrNo, browser: { darwin: texts, linux: texts, win32: texts }, address: text },
-  mcp: {
-    name: text,
-    results: count,
-    maxResults: count,
-    maxPassageCharacters: count,
-    cut: text,
-    instructions: text,
-    search: tool,
-    list: tool,
-    read: tool,
-    noPassage: text,
-    commands,
-  },
-  limits: {
-    questions: text,
-    answeredShare: share,
-    offeredShare: share,
-    leads: amounts,
-    parts: count,
-    fewestCovered: count,
-    fewestUncovered: count,
-  },
-  measure: textFields("questions", "development", "traps", "baseline"),
   documents: {
     extensions: texts,
     ignoredNames: texts,
@@ -194,41 +114,27 @@ export const shape = {
     maxFileBytes: count,
     maxFiles: count,
   },
+  answer: { maxCharacters: count, shortestQuote: count, instructions: text },
   model: {
-    name: text,
-    precision: text,
-    pooling: text,
-    closestTexts: count,
-    address: text,
-    revision: text,
-    fetchSeconds: count,
-    files,
-  },
-  install: { packages: text, platformBinaries: text, unused: texts, downloads: text },
-  decider: {
-    sure: amount,
-    lead: amount,
-    offer: amount,
-    choices: count,
-    shortInputWords: count,
-    shortestHeadingWord: count,
-    greetings: texts,
-    helpWords: texts,
-  },
-  writer: {
-    type: text,
-    url: modelAddress,
-    model: optionalText,
-    keyVariable: variable,
+    start: optionalText,
     timeoutSeconds: count,
-    request: anyGroup,
-    noAnswer: text,
-    instructions: text,
+    findSeconds: count,
     prompt: text,
-    passage: text,
-    notice: text,
-    worded: text,
+    cloudNames: texts,
+    claudeCode: { command: text, arguments: texts, check: texts },
+    anthropic: { version: text, maxTokens: count },
   },
+  // Any number of models under names of one's own
+  models: each({
+    title: optional(text),
+    way: optional(text),
+    url: optional(modelAddress),
+    name: optional(text),
+    keyVariable: optional(variable),
+    receiver: optional(text),
+    request: optional(anyGroup),
+  }),
+  measure: { ...textFields("questions", "development", "traps"), atOnce: count },
   server: {
     host: text,
     port: count,
@@ -254,8 +160,6 @@ export const shape = {
     "ask",
     "topics",
     "welcome",
-    "short",
-    "choice",
     "unknown",
     "emptyQuestion",
     "longQuestion",
@@ -264,13 +168,21 @@ export const shape = {
     "notFound",
     "unreadable",
     "failed",
+    "waiting",
+    "noteHere",
+    "model",
+    "here",
+    "needsKey",
+    "needsStart",
+    "noModel",
+    "answeredBy",
   ),
   messages,
 };
 
 // What a folder of documents may change. Everything about safety stays with the program.
-export const ownable = ["decider", "texts", "page"];
+export const ownable = ["texts", "page"];
 
-// What this computer may change for itself in a file that is never committed. Where answers are
+// What this computer may change for itself in a file that is never committed. Where texts are
 // sent belongs here, so that a folder of documents from someone else cannot redirect them.
-export const local = ["writer", "server", "start"];
+export const local = ["model", "models", "server", "start"];

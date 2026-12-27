@@ -8,14 +8,8 @@ const ALLOWED = {
   text: [],
   config: ["text"],
   reader: ["text"],
-  embedder: ["text"],
-  cache: [],
-  limits: [],
-  mcp: ["text"],
-  install: ["text"],
-  index: ["reader"],
-  decider: ["reader"],
-  writers: ["text"],
+  model: ["text"],
+  answer: ["reader", "text"],
   server: ["text"],
 };
 

@@ -13,7 +13,7 @@ Put your Markdown or text files in the private folder and start the program agai
 Q: How should I write the documents?
 Q: What makes the answers good?
 
-An answer is one passage: the text under one heading. Keep one subject under each heading, keep a passage under about 150 words, and write it so that it makes sense when read alone.
+Keep one subject under each heading and write whole sentences, because the answer quotes them. All documents together may have at most 300,000 characters.
 
 ## Saying what is answered to what
 
@@ -21,7 +21,7 @@ Q: How do I decide which answer a question gets?
 Q: What are the Q lines?
 Q: Can I list the questions for an answer?
 
-Under a heading, write lines that start with Q: followed by a question. The other text there is the answer to those questions. A listed question always gets that answer. The same question under two headings is an error that names both places.
+Under a heading, write lines that start with Q: followed by a question. A listed question always gets the text under that heading as it is written, at once and without asking the model. The same question under two headings is an error that names both places.
 
 ## When it answers wrongly
 
@@ -33,7 +33,7 @@ Add the question, in the words that were used, as a Q: line under the right head
 ## Changing the look and the texts
 
 Q: How do I change the name and colours?
-Q: Can I change what the bot says?
+Q: Can I change what the page says?
 Q: Where are the settings?
 
-The settings folder holds every value and every text shown. A folder of documents can have its own settings.json that changes the texts, the colours, the links and the limits of answering for that folder.
+The settings folder holds every value and every text shown. A folder of documents can have its own settings.json that changes the texts, the colours and the links for that folder.

@@ -79,22 +79,11 @@ describe("your own folder", () => {
 });
 
 describe("demo content", () => {
-  const { passages } = readAll(join(root, "content"));
-
-  it("has the passages and questions that were measured", () => {
-    assert.equal(passages.length, 18);
-    assert.equal(passages.flatMap((passage) => passage.questions).length, 45);
-  });
-
-  it("holds every passage that the saved results and questions name", () => {
+  it("has every passage that the question sets name", () => {
+    const { passages } = readAll(join(root, "content"));
     const names = new Set(passages.map((passage) => `${passage.file} | ${passage.heading}`));
-    const json = (...path) => JSON.parse(readFileSync(join(root, "tests", ...path), "utf8"));
-    for (const item of json("questions", "development.json")) {
+    for (const item of JSON.parse(readFileSync(join(root, settings.measure.questions, settings.measure.development), "utf8"))) {
       assert.ok(names.has(`${item.file} | ${item.heading}`), item.question);
-    }
-    const saved = json("baseline", "experiment.json");
-    for (const reply of [...saved.development, ...saved.traps]) {
-      for (const passage of reply.passages) assert.ok(names.has(passage), passage);
     }
   });
 });

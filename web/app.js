@@ -9,7 +9,7 @@ function make(tag, className, text) {
   return node;
 }
 
-const { texts, worded, page, topics, maxQuestionCharacters } = await (await fetch("/settings")).json();
+const { texts, page, topics, models, maxQuestionCharacters } = await (await fetch("/settings")).json();
 
 for (const [name, value] of Object.entries(page.theme)) {
   document.documentElement.style.setProperty(`--${name}`, value);
@@ -21,7 +21,6 @@ element("mark").textContent = texts.mark;
 element("headline").textContent = texts.headline;
 element("headline-accent").textContent = texts.headlineAccent;
 element("subtitle").textContent = texts.subtitle;
-element("note").textContent = texts.note;
 element("footer").textContent = texts.footer;
 element("send").textContent = texts.ask;
 element("topics").setAttribute("aria-label", texts.topics);
@@ -29,6 +28,35 @@ const question = element("question");
 question.placeholder = texts.placeholder;
 question.setAttribute("aria-label", texts.placeholder);
 question.maxLength = maxQuestionCharacters;
+
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (place, name) => values[name] ?? place);
+
+// The same page for every model: only who answers changes
+const chosen = element("models");
+const REMEMBERED = "model";
+element("engine-text").textContent = texts.model;
+function named(model) {
+  if (model.ready) return model.here ? fill(texts.here, model) : model.label;
+  return fill(model.needs ? texts.needsKey : texts.needsStart, { label: model.label, variable: model.needs });
+}
+for (const model of models) {
+  const option = make("option", "", named(model));
+  option.value = model.id;
+  option.disabled = !model.ready;
+  chosen.append(option);
+}
+function tellReceiver() {
+  const model = models.find((item) => item.id === chosen.value && item.ready);
+  element("note").textContent = model ? fill(model.here ? texts.noteHere : texts.note, model) : texts.noModel;
+}
+const before = localStorage.getItem(REMEMBERED);
+const first = models.find((model) => model.ready && model.id === before) ?? models.find((model) => model.ready);
+chosen.value = first?.id ?? "";
+chosen.addEventListener("change", () => {
+  localStorage.setItem(REMEMBERED, chosen.value);
+  tellReceiver();
+});
+tellReceiver();
 
 page.links.forEach((link, index) => {
   const anchor = make("a", "link");
@@ -51,11 +79,16 @@ function body(text) {
   return box;
 }
 
-const answer = (passage) => [
-  make("h2", "", passage.heading),
-  body(passage.text),
-  make("p", "source", `${passage.file}:${passage.line}`),
-];
+const source = (tag, passage) => make(tag, "source", `${passage.file}:${passage.line} ${passage.heading}`);
+
+const asWritten = (passage) => [make("h2", "", passage.heading), body(passage.text), source("p", passage)];
+
+// A model's answer, the words of the document that it rests on, and the whole passage to check
+function answered({ text, quote, passage, by }) {
+  const whole = make("details");
+  whole.append(source("summary", passage), body(passage.text));
+  return [body(text), make("blockquote", "", quote), whole, make("p", "by", fill(texts.answeredBy, { label: by }))];
+}
 
 function show(node) {
   element("talk").append(node);
@@ -66,35 +99,11 @@ function asked(text) {
   show(make("p", "asked", text));
 }
 
-// A model's own words are shown as such, with the passages they came from to check
-function wording(text, passages) {
-  const sources = make("div", "choices");
-  for (const passage of passages) {
-    const part = make("details");
-    part.append(make("summary", "source", `${passage.file}:${passage.line} ${passage.heading}`), body(passage.text));
-    sources.append(part);
-  }
-  return [body(text), make("p", "source", worded), sources];
-}
-
-function reply({ kind, passages = [], text, error }) {
+function reply(result) {
   const card = make("article", "card");
-  if (text) {
-    card.append(...wording(text, passages));
-  } else if (kind === "answer") {
-    card.append(...answer(passages[0]));
-  } else if (kind === "choice") {
-    const list = make("div", "choices");
-    for (const passage of passages) {
-      const button = make("button", "pill", passage.heading);
-      button.type = "button";
-      button.addEventListener("click", () => card.replaceChildren(...answer(passage)));
-      list.append(button);
-    }
-    card.append(make("p", "", texts.choice), list);
-  } else {
-    card.append(make("p", "", error ?? texts[kind]));
-  }
+  if (result.text) card.append(...answered(result));
+  else if (result.kind === "answer") card.append(...asWritten(result.passage));
+  else card.append(make("p", "", result.error ?? texts[result.kind]));
   show(card);
 }
 
@@ -103,7 +112,7 @@ for (const topic of topics) {
   button.type = "button";
   button.addEventListener("click", () => {
     asked(topic.heading);
-    reply({ kind: "answer", passages: [topic] });
+    reply({ kind: "answer", passage: topic });
   });
   element("topics").append(button);
 }
@@ -114,16 +123,23 @@ element("form").addEventListener("submit", async (event) => {
   if (!text) return;
   question.value = "";
   asked(text);
+  const waiting = make("p", "waiting", texts.waiting);
+  show(waiting);
+  element("send").disabled = true;
+  let result = { error: texts.failed };
   try {
     const response = await fetch("/ask", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question: text }),
+      body: JSON.stringify({ question: text, model: chosen.value }),
     });
-    reply(await response.json());
+    result = await response.json();
   } catch {
-    reply({ error: texts.failed });
+    // The text for a failure is there already
   }
+  waiting.remove();
+  element("send").disabled = false;
+  reply(result);
 });
 
 reply({ kind: "welcome" });

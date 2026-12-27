@@ -44,7 +44,7 @@ describe("no hard coded content", () => {
   });
 
   it("has no folder, file or model names of the settings in the code", () => {
-    const names = [settings.folders.demo, settings.folders.own, settings.model.name, ...settings.documents.ignoredNames];
+    const names = [settings.folders.demo, settings.folders.own, ...Object.keys(settings.models).filter((id) => id !== "claudeCode"), ...Object.values(settings.models).flatMap(({ name }) => name ?? []), ...settings.documents.ignoredNames];
     for (const file of code) {
       for (const value of strings(file)) assert.ok(!names.includes(value), `${file}: "${value}"`);
     }

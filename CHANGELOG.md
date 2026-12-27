@@ -2,6 +2,27 @@
 
 Times are CET.
 
+## 0.2.0, 2026-12-27
+
+### 14:43 Choose who reads your documents
+
+- A menu on the page chooses the model, without a restart. The page says where the texts go and which model answered
+- Ready to use: models on your own computer through Ollama, Claude Code, the Claude API, OpenAI, Gemini and Grok. Any other service with an interface like OpenAI's, such as a private one, is added in `settings/local.json`
+- A model on this computer comes first when one is ready. Ollama's cloud models are not marked as this computer
+- Keys can be kept in `.env`, which Git ignores
+- `npm run measure` can measure any of the models
+- Tried with a real local model: Qwen 3.5 4B in Ollama 0.40.26 answered one demo question with the right source and refused one that the demo does not cover. OpenAI, Gemini, Grok and the Claude API have not been tried for real
+- The README is rewritten: what the benefit is, how to start with any model, how to change model X to Y and what to do when a model does not work
+
+### 13:57 A new engine, and almost nothing to install
+
+- A language model answers now, by default Claude Haiku 5.5 through Claude Code. An answer is shown only when its quote is found in the documents, with the file and the line
+- 30 to 31 of 32 questions in other words were answered from the right place in three runs, against 14 of 32 before. None of 25 questions without an answer was answered, against 3 of 17
+- Under 1 MB instead of 183 MB: no packages and no model to download
+- **The documents and questions are now sent to the model you use.** Before, they stayed on the computer
+- Removed the own search model, its engine and saved vectors, the limits of answering, the choices, the MCP server and all libraries. Claude Code can read a folder of documents by itself
+- Settings of 0.1 for `writer` and `decider` no longer work: see the README
+
 ## 0.1.1, 2026-12-27
 
 ### 13:16 Version 0.1.1

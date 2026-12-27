@@ -3,37 +3,39 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/psandis/docsidekick/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/psandis/docsidekick/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-Ask your own documents. A small open model on your computer finds the passage, shows where it is from, or says that it does not know.
+Ask questions about your own documents, with any language model, also one that runs only on your own computer. Every answer comes with a quote that the program has found in your documents. No match, no answer.
 
 ![docsidekick answering from its own documents](assets/screenshot.png)
 
-It quotes your documents and writes no text of its own, unless you set up a model to word the answers. No API keys, no fees, English only. An assistant that supports MCP can search the same documents.
+## Why use docsidekick
 
-## Why docsidekick exists
+Handbooks, contracts, meeting notes and instructions hold the answers, but finding them takes time. A chat service can answer from them, but then your files go to that service, and you have to trust that the answer is not made up. docsidekick helps with both:
 
-If your documents may be sent to a service and you want the best answers, use ChatGPT, Claude or a similar assistant directly: they understand far better. docsidekick is for the cases where that is not what you want:
-
-| You need | docsidekick |
+| Benefit | How |
 | --- | --- |
-| Documents that must not leave your computer | Nothing is sent anywhere while it quotes, or words answers with a model on your own computer |
-| No account and no bill | The search model runs locally |
-| The exact wording, with its source | The passage is quoted. It can still pick the wrong one |
-| To decide what a question is answered with | `Q:` lines under a heading |
-| To see how such a tool works, with honest measurements | Small parts, settings in data files, tests and published results |
+| **Your documents can stay with you** | Use a model on your own computer and nothing leaves it. Or use your organisation's private service |
+| **You can check every answer** | You see the quote, the file and the line. If the quote is not in your documents, the answer is not shown |
+| **It says when it does not know** | A question your documents do not cover gets "I do not know" |
+| **You are not tied to one model** | Pick another in a menu. Your documents, the page and the checks stay the same |
+| **You decide the important answers** | Fix the answer to a question with a `Q:` line, without any model |
+| **It is small and free** | Under 1 MB, no packages to install, MIT licence. A cloud model may cost money |
 
-It is a search that understands other wordings moderately well, not a chat model that answers anything: read [How good is it](#how-good-is-it) before relying on it.
-
-## Requirements
-
-| What | Need |
-| --- | --- |
-| [Node.js](https://nodejs.org) | 22.12 or newer. Nothing else is installed by hand |
-| Disk | About 183 MB after the first start: libraries 160 MB, model 23 MB (measured on macOS) |
-| Memory | About 170 to 290 MB while running |
-| Network | Only for the first start |
-| Graphics card | Not needed |
+**When you do not need it:** if your files may go to a chat service and you do not need checked quotes, use that service directly. docsidekick reads text files only, answers one question at a time and does not remember earlier ones.
 
 ## Start
+
+**1. Install [Node.js](https://nodejs.org)** 22.12 or newer.
+
+**2. Choose a model.** You need one, and you can change it at any time:
+
+| You want | Use | Do this |
+| --- | --- | --- |
+| Nothing to leave your computer | A local model, free | [On your own computer](#on-your-own-computer) |
+| The quickest start | [Claude Code](https://claude.com/claude-code), if you have it | Sign in to it. Nothing else |
+| A cloud service you pay for | OpenAI, Gemini, Grok or Claude API | [With a key](#with-a-key) |
+| Your organisation's own service | A private service | [Your own private service](#your-own-private-service-or-any-other) |
+
+**3. Start docsidekick:**
 
 ```sh
 git clone https://github.com/psandis/docsidekick.git
@@ -41,422 +43,210 @@ cd docsidekick
 npm start
 ```
 
-Or without a terminal, once the folder is on your computer:
-
-| System | Do this |
-| --- | --- |
-| macOS | Double click `start.command` |
-| Windows | Double click `start.bat`. **The file itself has not been tried by hand** |
-| Linux | `sh start.sh`. **The file itself has not been tried by hand** |
-| A terminal | `npm start` |
-
-The first start installs the packages, removes the parts this computer does not need, fetches the model and checks it, and opens `http://localhost:4180` in your browser. From an empty copy this took 8 seconds on a fast connection. Later starts fetch nothing. Stop with Ctrl+C or by closing the window.
-
-```text
-docsidekick: http://localhost:4180
-5 documents, 18 passages from /path/to/docsidekick/content
-vectors: 63 read from the saved ones, 0 made
-Press Ctrl+C to stop.
-```
-
-macOS may ask for permission the first time a downloaded file is opened. `npm start -- --no-open` does not open a browser.
+The page opens at `http://localhost:4180` with a demo that answers questions about docsidekick itself. Without a terminal: double click `start.command` on macOS or `start.bat` on Windows, or run `sh start.sh` on Linux. The Windows and Linux files have not been tried by hand.
 
 ## Use your own documents
 
-1. Put `.md`, `.markdown` or `.txt` files in a folder called `private` inside the project. Subfolders are read too. Hidden files and links are not.
-2. Start again. As long as `private` has documents they are used instead of the demo in [content](content/).
-3. Optionally add `private/settings.json`, see [Configuration](#configuration).
+1. Put `.md`, `.markdown` or `.txt` files in a folder called `private` inside the project. Git ignores it.
+2. Start again.
 
-`private` is ignored by Git.
+**All of the documents and each question are sent to the model you use.** The page says who gets them. If they must not leave your computer, choose a model marked "this computer" **before you ask anything**.
 
-## Writing documents
+All documents together may have 300,000 characters. Hidden files and links are not read.
 
-An answer is one passage: the text under one heading.
+### Fixed answers
+
+A line that starts with `Q:` lists a question. It always gets the text under that heading, at once and without asking the model:
 
 ```markdown
-## Publishing
+## Opening hours
 
-Q: How do I publish it?
-Q: Can I host it online?
+Q: When are you open?
 
-Put the folder on a static web host.
+We are open on weekdays from 9 to 17.
 ```
 
-| Do | Why |
-| --- | --- |
-| Write `Q:` lines in the words people use | A listed question always gets that answer, and they help other wordings most |
-| One subject under each heading | The passage is shown as a whole |
-| Keep a passage under about 150 words | The model's makers set 256 tokens. Beyond 512 the rest is not compared, and the start says which passage is too long |
-| Write whole sentences that make sense alone | The passage is quoted as it is |
+## Choose the model
 
-`Q:` lines are optional. The same question under two headings stops the start and names both places.
+Open the menu **Answers from** above the question. Models that are ready can be picked, and the change works at once, without a restart. The others say what they need. The browser remembers your choice.
 
-## How it answers
+| Where the texts go | Model in the menu | What makes it ready |
+| --- | --- | --- |
+| **Nowhere: this computer** | Ollama, each model you have installed | Ollama is running. See below |
+| **Your organisation** | Your own private service | Its address in `settings/local.json`. See below |
+| Anthropic | Claude Code | Claude Code is installed and signed in |
+| Anthropic | Claude API | `ANTHROPIC_API_KEY` |
+| OpenAI | OpenAI | `OPENAI_API_KEY` |
+| Google | Gemini | `GEMINI_API_KEY` |
+| xAI | Grok | `XAI_API_KEY` |
 
-| Question | Reply |
-| --- | --- |
-| Same as a `Q:` line, ignoring capitals and punctuation | That passage |
-| A greeting or a request for help | A welcome, and the topics |
-| One or two words | Passages whose heading has the word, otherwise a request for a whole question |
-| Clearly closest in meaning | The passage with file and line |
-| Fairly close | Up to three passages to choose from |
-| Nothing close | "I do not know" |
+If you have not chosen, a model on this computer comes first when one is ready.
 
-The model turns each listed question and passage into numbers. A passage scores the mean of its two closest texts.
+### On your own computer
 
-## Let a model word the answers
+1. Install the newest [Ollama](https://ollama.com). Close its app if it opened: the next step starts it in another way.
+2. Start it in a terminal and leave that open.
 
-By default passages are quoted. A model can word the answer instead: the program still finds the passages, and the model is given the question and those passages, and no tools. It is asked only when the program had to judge: a listed question, a greeting or "I do not know" never reaches it. If the model cannot be asked, the passages are quoted.
-
-Create `settings/local.json`. It belongs to this computer and is ignored by Git:
-
-```json
-{
-  "writer": {
-    "type": "openai-compatible",
-    "url": "http://localhost:11434/v1",
-    "model": "the name of a model you have in Ollama"
-  }
-}
-```
-
-For a service that needs a key, name the environment variable that holds it. The key itself is never written in a file.
-
-```json
-{
-  "writer": {
-    "type": "openai-compatible",
-    "url": "https://api.openai.com/v1",
-    "model": "the name of the model",
-    "keyVariable": "MODEL_API_KEY"
-  }
-}
-```
-
-| Service | `url` |
-| --- | --- |
-| Ollama on your computer | `http://localhost:11434/v1` |
-| OpenAI | `https://api.openai.com/v1` |
-| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` |
-| xAI Grok | `https://api.x.ai/v1` |
-
-The addresses of Ollama, Gemini and xAI were read from their documentation on 2026-12-05. **No real service or local model has been called:** the writer is tested against a stand-in service. How good the answers are with any model has not been measured. Anthropic's Claude needs its own writer, which is not built.
-
-Set the key, then start: `export MODEL_API_KEY=...` (macOS, Linux), `$env:MODEL_API_KEY="..."` (Windows PowerShell). A key set in a terminal is not seen when starting by double click.
-
-**With a service, your question and the found passages leave your computer and may cost money.** The page says so. Set a spending limit at the provider.
-
-## Use it from an assistant (MCP)
-
-An assistant that supports the [Model Context Protocol](https://modelcontextprotocol.io/) can search your documents with the same meaning search, and words the answer itself. No key is needed for docsidekick.
-
-1. Start docsidekick once with `npm start`, so that everything is installed.
-2. In the project folder run:
-
+   macOS and Linux:
    ```sh
-   node tools/connect.js
+   OLLAMA_CONTEXT_LENGTH=64000 OLLAMA_NO_CLOUD=1 ollama serve
    ```
+   Windows PowerShell:
+   ```powershell
+   $env:OLLAMA_CONTEXT_LENGTH=64000; $env:OLLAMA_NO_CLOUD=1; ollama serve
+   ```
+3. Fetch a model in another terminal, once:
+   ```sh
+   ollama pull qwen3.5:4b
+   ```
+4. Start docsidekick, or reload its page, and pick the model marked "this computer".
 
-   It prints the settings for assistants that are set up with a JSON file, and a command for Claude Code, both with full paths. It changes nothing. Name a folder to connect other documents: `node tools/connect.js /path/to/folder`.
-3. Copy the part your assistant needs, and restart the assistant.
+**What the two values do.** `OLLAMA_CONTEXT_LENGTH` is the room for your documents. Without it the room can be too small, and part of them is left out without a warning. 64000 has room for about 200,000 characters of English. For more text use a larger number, which needs more memory. `OLLAMA_NO_CLOUD` turns off Ollama's own cloud models, whose names end in `cloud`. docsidekick never marks those as "this computer".
 
-The assistant starts `node tools/mcp.js <folder>` itself (`npm run mcp` shows the same for a person). `npm run connect` is the same as step 2.
+**Which model?** Start with `qwen3.5:4b`, a 4 GB download. On a Mac with an M3 Pro and 18 GB of memory it answered a demo question with the right source in 12 seconds, and said "I do not know" to one the demo does not cover. That is only two questions, not a measurement. Any other model of Ollama appears in the menu once you have fetched it.
 
-| Tool | Does |
+### With a key
+
+1. Get a key from the service: [OpenAI](https://platform.openai.com), [Gemini](https://aistudio.google.com), [Grok](https://console.x.ai) or [Claude](https://platform.claude.com).
+2. Create a file called `.env` in the docsidekick folder, with the line of your service. Git ignores the file.
+   ```sh
+   OPENAI_API_KEY=your-key
+   GEMINI_API_KEY=your-key
+   XAI_API_KEY=your-key
+   ANTHROPIC_API_KEY=your-key
+   ```
+3. Start docsidekick again and pick the service in the menu.
+
+### Your own private service, or any other
+
+Any service with an interface like OpenAI's (`/chat/completions`) can be added. Create `settings/local.json`, which Git ignores, and start again:
+
+```json
+{
+  "models": {
+    "company": {
+      "title": "Company AI",
+      "url": "https://ai.example.com/v1",
+      "name": "the name of the model",
+      "keyVariable": "COMPANY_AI_KEY"
+    }
+  }
+}
+```
+
+Leave out `keyVariable` if no key is needed; the service must then answer at `/models`. The address must be https, or http on this computer. docsidekick can only tell the address: who runs the service and what it keeps is for you to know.
+
+### Change model X to Y
+
+| You want | Do this |
 | --- | --- |
-| `search_documents` | Finds the passages closest in meaning, with file, line and a score from 0 to 1 |
-| `list_documents` | Lists the documents and their headings |
-| `read_passage` | Reads the passage under a heading |
+| Another model in the menu | Pick it |
+| Another service | Add its key to `.env`, start again and pick it |
+| Another model of a service, for example of OpenAI | `{ "models": { "openai": { "name": "the new name" } } }` in `settings/local.json` |
+| Another model on your computer | `ollama pull` and its name, then reload the page |
+| A certain model first | `{ "model": { "start": "openai" } }` in `settings/local.json`. `npm start` lists the names |
 
-All three only read. Restart the assistant after changing documents. Run `connect` again after moving the project or updating Node.
+`settings/local.json` is one JSON file: put all your changes inside the same outer `{ }`, and start again after a change.
 
-**The passages an assistant reads are sent to whoever runs its model.** Connect only documents that may be sent there.
+**What has been tried:** Claude Code and Ollama with real models. OpenAI, Gemini, Grok, the Claude API and private services are tested against stand-ins only, and the addresses of the ready ones were checked on 2026-12-27.
 
-Checked on 2026-12-27 with the clients of versions 1 and 2 of the official MCP library, and in Claude Code 2.1.337 on macOS, which connected, searched the demo and answered one question with the right source. How well an assistant answers with it has not been measured, and other assistants have not been tried.
+### If a model does not work
+
+| You see | Do this |
+| --- | --- |
+| "not running, or has no models" | Start Ollama, fetch a model and reload the page |
+| "needs" and a name such as `OPENAI_API_KEY` | Add that line to `.env` and start again |
+| It fails when you ask | See the terminal. 401 means a wrong key, 404 a wrong model name or address, 429 too many questions or no credit |
+| A local model misses things that are in the documents | Give it more room with `OLLAMA_CONTEXT_LENGTH`, or try a larger model |
 
 ## How good is it
 
-Measured on 2026-12-05 on the 18 passages of the demo, with `node tools/measure.js`:
+Measured on 2026-12-27 with Claude Haiku 5.5 through Claude Code, on the demo documents. Repeat it with `npm run measure`, or `npm run measure -- openai` for another model. It asks the model once for each question. Other models have not been measured, so measure yours before you rely on it.
 
-```text
-listed questions: 45 of 45
-32 other wordings: 14 answered right, 13 offered right, 0 answered wrong, 5 missed
-17 traps: 3 answered, 7 shown choices, 7 told "I do not know"
-```
-
-That is on an Apple processor. On the Linux and Windows machines of GitHub Actions the same version gave 3 answered, 6 shown choices and 8 told "I do not know": the 8 bit model scores a little differently on another processor.
-
-In words: asked differently, it answers directly less than half of the time, and usually the person has to pick. **3 of 17 questions that the documents do not cover were still answered.** The aim was at most 1.
-
-The content and the questions had the same author, and the limits were chosen on an earlier wording of the content, so real use is likely to be weaker. Quality with large content has not been measured. Changing a few sentences moved the results: the limits depend on the content, see [Set the limits for your documents](#set-the-limits-for-your-documents).
-
-### What was tried
-
-Measured on a test version with the same kind of questions.
-
-| Tried | Result |
-| --- | --- |
-| Word search | Did not understand other wordings |
-| Word vectors, 1.7 MB in the browser | 2 of 32 answered directly |
-| Without `Q:` lines | 1 of 32 answered directly, against 6 with them, scoring by the best single match |
-| Scoring by the two closest texts instead of one | 6 to 14 of 32 answered directly |
-| The chosen model in full precision (90 MB) | No gain |
-| `all-MiniLM-L12-v2`, `bge-small-en-v1.5`, `e5-small-v2` | No better |
-| Reranker `ms-marco-MiniLM-L-6-v2` alone | Much weaker and about 100 times slower |
-
-## Set the limits for your documents
-
-The limits that decide between answering, offering choices and "I do not know" depend on the content. `npm run limits` proposes them from your own questions. It changes nothing.
-
-Write `private/questions.json`: questions in other words than your `Q:` lines, with the file and heading that answer each, and questions that your documents do not answer without them.
-
-```json
-[
-  { "question": "Is there any charge for using this?", "file": "1-about.md", "heading": "What does it cost" },
-  { "question": "How do I bake sourdough bread?" }
-]
-```
-
-At least 10 of the first kind and 5 of the second are needed, and more is better. The rule: as many right direct answers as possible while at most 6 % of the uncovered questions are answered, then the lowest limit of offering at which at most half of them are shown choices. On the demo:
-
-```text
-Limits now: sure 0.38, lead 0.08, offer 0.22
-  32 answerable: 14 answered right, 13 offered right, 0 answered wrong, 5 missed
-  17 uncovered: 3 answered, 7 shown choices, 7 told "I do not know"
-Proposed limits: sure 0.486, lead 0, offer 0.221
-  32 answerable: 7 answered right, 20 offered right, 0 answered wrong, 5 missed
-  17 uncovered: 1 answered, 8 shown choices, 8 told "I do not know"
-The same rule, counted on questions that did not help to choose (nearer to real use):
-  32 answerable: 3 answered right, 24 offered right, 0 answered wrong, 5 missed
-  17 uncovered: 1 answered, 8 shown choices, 8 told "I do not know"
-```
-
-**Fewer wrong answers cost direct answers:** here two fewer uncovered questions are answered, and 7 to 11 more of the right ones have to be picked from choices. To use the proposal, put the printed `decider` line in `private/settings.json`. The demo keeps its current limits.
-
-## Capacity and load
-
-Measured on 2026-12-05 on an Apple M3 Pro, macOS, Node 24.16.0. Small servers have not been measured.
-
-| Passages | Preparing, first start | Preparing, later | A question, median / 95th | Peak memory | Saved vectors |
-| --- | --- | --- | --- | --- | --- |
-| 18 (demo) | under 1 s | at once | 1.3 / 2.0 ms | 174 MB | 0.1 MB |
-| 1,000 | 2.3 s | 0.01 s | 2.3 / 5.1 ms | 190 MB | 3.2 MB |
-| 5,000 | 10.4 s | 0.03 s | 5.8 / 8.8 ms | 218 MB | 16 MB |
-
-The larger sets are generated text, which measures resources only. On the test version 20,000 passages took 26 ms a question and 285 MB.
-
-| Load on the demo, with the request limit lifted | Result |
-| --- | --- |
-| 300 questions one after another | median 1.8 ms, 95th 4.0 ms |
-| 50, 100 or 200 at the same moment | All answered, 200 in 0.32 s |
-| 500 at the same moment | 328 answered, 172 connections refused. The server stayed up |
-| Memory after the load | 288 MB |
-
-By default one address may ask 120 questions a minute.
-
-## Configuration
-
-Every value and text is in [settings](settings/):
-
-| File | Holds |
-| --- | --- |
-| `settings/defaults.json` | Values |
-| `settings/texts.json` | What the page shows and says |
-| `settings/messages.json` | What the person running it is told |
-
-Do not edit these. `settings/local.json` changes the groups `writer`, `server` and `start` for this computer. A `settings.json` beside the documents, such as `private/settings.json`, changes only the groups `texts`, `page` and `decider`. Values are replaced. Unknown names and wrong values stop the start with the file and the name.
-
-```json
-{
-  "texts": { "headline": "Ask our handbook.", "unknown": "I could not find that. Ask the office." },
-  "page": { "links": [{ "label": "Intranet", "url": "https://example.com/" }] },
-  "decider": { "sure": 0.45 }
-}
-```
-
-| Setting | Default | Meaning |
+| | 0.1, own search model | 0.2, checked Haiku |
 | --- | --- | --- |
-| `decider.sure` | 0.38 | Score needed to answer directly. Higher answers less and less often wrongly |
-| `decider.lead` | 0.08 | How far the best must be ahead of the next to answer directly |
-| `decider.offer` | 0.22 | Score needed to be offered as a choice |
-| `decider.choices` | 3 | Choices offered at most |
-| `decider.shortInputWords` | 2 | Inputs this short are matched to headings only |
-| `decider.shortestHeadingWord` | 4 | Shorter words are not matched to headings |
-| `decider.greetings` | hello, hi, ... | Answered with a welcome |
-| `decider.helpWords` | help, topics, ... | Answered with a welcome |
-| `page.language` | en | Language of the page |
-| `page.links` | none | Links in the header, https only |
-| `page.theme` | dark blue and lime | Colours of the page and its icon |
-| `writer.type` | quote | `quote` or `openai-compatible` |
-| `writer.url` | none | Base address of the model service |
-| `writer.model` | none | Name of the model |
-| `writer.keyVariable` | none | Environment variable that holds the key |
-| `writer.timeoutSeconds` | 30 | How long to wait for the model |
-| `writer.request` | empty | Further fields of the request, such as a length limit your service uses |
-| `writer.noAnswer` | NONE | What the model replies when the passages do not answer |
-| `writer.instructions` | stay with the passages | What the model is told |
-| `writer.prompt` | question and passages | The form of what is sent |
-| `writer.passage` | source, heading, text | The form of one passage |
-| `writer.notice` | names the host | Shown on the page when something is sent away |
-| `writer.worded` | check the passages | Shown under a model's answer |
-| `server.host` | 127.0.0.1 | Who can reach the server: this computer |
-| `server.port` | 4180 | Port of the page |
-| `server.allowedHosts` | localhost, 127.0.0.1 | Names a request may be addressed to |
-| `server.maxQuestionCharacters` | 500 | Longest question |
-| `server.maxBodyBytes` | 4096 | Largest request |
-| `server.requestsPerMinute` | 120 | Questions a minute from one address |
-| `documents.extensions` | .md, .markdown, .txt | Files read |
-| `documents.ignoredNames` | node_modules | Folders and files skipped |
-| `documents.questionPrefix` | Q: | Starts a listed question |
-| `documents.ownSettings` | settings.json | Name of a folder's own settings |
-| `documents.maxFileBytes` | 1048576 | Larger files are left out |
-| `documents.maxFiles` | 2000 | Files read at most |
-| `model.name` | Xenova/all-MiniLM-L6-v2 | The model |
-| `model.precision` | q8 | Its 8 bit version |
-| `model.pooling` | mean | As the model's makers set it |
-| `model.closestTexts` | 2 | Texts whose mean is a passage's score |
-| `model.address` | Hugging Face | Where model files are fetched from |
-| `model.revision` | a fixed version | The version fetched |
-| `model.fetchSeconds` | 300 | Longest time to fetch one file |
-| `model.files` | four files | Their names and checksums |
-| `folders.demo` | content | Demo documents |
-| `folders.own` | private | Your documents |
-| `folders.models` | models | The fetched model |
-| `folders.cache` | cache | Saved vectors |
-| `folders.web` | web | The page |
-| `cache.vectors` | vectors.bin | File of saved vectors |
-| `start.openBrowser` | true | Whether `npm start` opens a browser |
-| `start.browser` | per system | The command that opens it |
-| `start.address` | localhost | The address opened |
-| `install.packages` | node_modules | Nothing outside this is ever trimmed |
-| `install.platformBinaries` | the model engine's folder | Engines of other systems are removed here |
-| `install.unused` | the browser engine | Packages removed after installing |
-| `install.downloads` | npm | Download folder in the cache, removed after installing |
-| `mcp.name` | docsidekick | Name of the connection |
-| `mcp.results` | 5 | Passages given for a search |
-| `mcp.maxResults` | 10 | Most an assistant may ask for |
-| `mcp.maxPassageCharacters` | 4000 | Longer passages are cut |
-| `mcp.cut` | [cut] | Marks a cut passage |
-| `mcp.instructions` | stay with the passages | What assistants are told about the tools |
-| `mcp.search` | search_documents | Name and description of the search tool |
-| `mcp.list` | list_documents | Name and description of the listing tool |
-| `mcp.read` | read_passage | Name and description of the reading tool |
-| `mcp.noPassage` | a sentence | Said when no passage starts on the line |
-| `mcp.commands` | Claude Code | Ready commands that `connect` prints |
-| `limits.questions` | questions.json | Your questions, beside your documents |
-| `limits.answeredShare` | 0.06 | Share of uncovered questions that may be answered |
-| `limits.offeredShare` | 0.5 | Share of uncovered questions that may be shown choices |
-| `limits.leads` | 0 to 0.2 | Leads tried |
-| `limits.parts` | 5 | Parts of the check on questions that did not help to choose |
-| `limits.fewestCovered` | 10 | Fewest questions with an answer |
-| `limits.fewestUncovered` | 5 | Fewest questions without |
-| `measure.questions` | tests/questions | Question sets of the demo |
-| `measure.development` | development.json | Questions in other words |
-| `measure.traps` | traps.json | Questions not covered |
-| `measure.baseline` | tests/baseline/experiment.json | Saved replies the tests compare with |
+| Answered from the right place | 14 of 32 | 30 to 31 of 32, three runs |
+| Answered without a source in the documents | 3 of 17 | 0 of 25, every run |
+| Installed size | 183 MB | under 1 MB |
 
-## Commands
+The two versions have different demo documents, so some of the questions differ too. The documents are short, and the instructions to the model were adjusted once after seeing these questions, so real use may be weaker. An answer took about 3 seconds.
 
-| Command | Does |
+**What the check does not do:** it proves that the quote is in the documents, not that the answer explains it correctly. Read the quote.
+
+## Settings
+
+Values are in `settings/defaults.json`, the texts of the page in `settings/texts.json` and those of the terminal in `settings/messages.json`. Do not edit them: `settings/local.json` changes the groups `model`, `models`, `server` and `start`, and a `settings.json` beside your documents changes `texts` and `page`.
+
+| Setting | Meaning |
 | --- | --- |
-| `npm start` | Installs and fetches what is missing, starts, opens the browser |
-| `npm run serve` | Starts without installing or fetching |
-| `npm run fetch` | Only fetches the model |
-| `npm run limits` | Proposes the limits from your questions |
-| `npm run connect` | Prints how to connect an assistant over MCP |
-| `npm run mcp` | The server an assistant starts |
-| `npm test` | The tests |
-| `node tools/measure.js` | Counts the replies to the demo's question sets. `--save` stores them for the tests |
+| `answer.maxCharacters` | Most text that is given to the model |
+| `answer.shortestQuote` | Shorter quotes prove nothing |
+| `answer.instructions` | What the model is told |
+| `model.start` | The model that comes first |
+| `model.timeoutSeconds` | How long to wait for an answer |
+| `model.findSeconds` | How long to look whether a model is ready |
+| `model.prompt` | How the documents and the question are put together |
+| `model.cloudNames` | Endings of names that are not run on this computer |
+| `model.claudeCode` | The command, its arguments and how it is looked for |
+| `model.anthropic` | Version of the Claude API and the longest answer |
+| `models.ollama` | Models on this computer |
+| `models.claudeCode` | Claude Code |
+| `models.claude` | The Claude API |
+| `models.openai` | OpenAI |
+| `models.gemini` | Gemini |
+| `models.grok` | Grok |
 
-The page asks the server with `POST /ask` and a body such as `{"question": "Is it free to use?"}`. The reply has `kind` (`answer`, `choice`, `unknown`, `short` or `welcome`) and `passages` with `file`, `line`, `heading` and `text`.
+Each of `models` may have `title`, `way` (`compatible`, `claudeCode` or `anthropic`), `url`, `name`, `keyVariable`, `receiver` (who the page says gets the texts) and `request` (further fields of a request).
 
-## Storage and privacy
-
-| What | Where |
+| Setting | Meaning |
 | --- | --- |
-| Your documents | Only where you put them |
-| Saved vectors of document texts | `cache/`. The texts are not in the file |
-| The model | `models/` |
-| Questions | Not saved and not logged |
+| `server.host` | Who can reach the page: this computer |
+| `server.port` | Port of the page |
+| `server.allowedHosts` | Names a request may be addressed to |
+| `server.maxQuestionCharacters` | Longest question |
+| `server.maxBodyBytes` | Largest request |
+| `server.requestsPerMinute` | Questions a minute |
+| `page.language` | Language of the page |
+| `page.links` | Links in the header, https only |
+| `page.theme` | Colours |
+| `documents.extensions` | Files read |
+| `documents.ignoredNames` | Folders and files skipped |
+| `documents.questionPrefix` | Starts a listed question |
+| `documents.ownSettings` | Name of a folder's own settings |
+| `documents.maxFileBytes` | Larger files are left out |
+| `documents.maxFiles` | Files read at most |
+| `folders.demo` | Demo documents |
+| `folders.own` | Your documents |
+| `folders.web` | The page |
+| `start.openBrowser` | Whether `npm start` opens a browser |
+| `start.browser` | The command that opens it |
+| `start.address` | The address opened |
+| `measure.questions` | Folder of the question sets |
+| `measure.development` | Questions in other words |
+| `measure.traps` | Questions the demo does not answer |
+| `measure.atOnce` | Questions asked at the same time |
 
-Answering makes no outside calls, unless you set up a model service: the search model is read from disk. The first start downloads packages from npm and the model from Hugging Face. A link on the page leaves your computer only when clicked.
+## Safety
 
-## Security
-
-- Listens on this computer only, and refuses requests addressed to other names.
-- No sign in. **Do not open it to a network as it is.**
-- Limits the size of requests, the length of questions and the number a minute.
-- Gives out only the page, its settings texts and the passages. Links in a document folder are not followed.
-- Document text is shown as text, never as HTML, and the page loads nothing from elsewhere.
-- Model files are fetched from a fixed version and used only if their checksums match.
-- A folder's own settings cannot change the server, folders, search model or writer, so documents from someone else cannot redirect where text is sent.
-- A model service is reached by https, or http on this computer. Redirects are not followed. The key comes from the environment, and neither it nor the question is logged.
-- Text in documents can still try to steer a model. The model is given no tools, and its answer is shown as text with the passages to check.
-
-Report a security problem privately to the repository owner.
-
-## Where it can run
-
-| Place | State |
-| --- | --- |
-| macOS | Tests run on GitHub Actions, and used by hand |
-| Linux, Windows | Tests run on GitHub Actions. Starting and the page have not been tried by hand |
-| GitHub Pages, Actions or Codespaces as the server | Not allowed or not possible. The code can be shared on GitHub |
+- The page listens on this computer only and has no sign in. **Do not open it to a network.**
+- The model is given no tools. Text in the documents can still try to steer its words.
+- A folder of documents cannot change where texts are sent. A question goes only to the model you picked, never to another in its place.
+- Keys stay in `.env` or the environment, and never reach the page.
+- Questions are not saved or logged by docsidekick. The model service has its own rules.
 
 ## Project
 
 | Folder | One job |
 | --- | --- |
-| `content/` | Demo documents |
-| `private/` | Your documents, ignored by Git |
-| `settings/` | Values, texts and messages |
-| `src/config/` | Loads and checks settings |
-| `src/reader/` | Markdown to passages and `Q:` lines |
-| `src/embedder/` | Text to numbers, the only part that knows the model |
-| `src/cache/` | Saved vectors |
-| `src/index/` | Puts passages in order for a question |
-| `src/decider/` | The only place that chooses the kind of reply |
-| `src/writers/` | Words a reply from chosen passages |
-| `src/limits/` | Proposes the limits from questions |
-| `src/mcp/` | The tools for assistants and how to connect them |
-| `src/server/` | The local page and `POST /ask` |
-| `src/install/` | Fetches the model, trims the install, opens the browser |
+| `src/reader/` | Reads documents and their `Q:` lines |
+| `src/model/` | Finds the models that are ready and asks them |
+| `src/answer/` | Asks the model and checks the quote |
+| `src/server/` | The page and `POST /ask` |
+| `src/config/` | Loads and checks the settings |
 | `src/text/` | Puts values into texts |
-| `web/` | The page |
-| `tools/` | Start, serve and measure |
-| `tests/` | Tests, question sets and saved replies |
 
-Which part may use which is listed in `tests/layers.test.js`. Tests also fail when a sentence appears in the code, or when a setting is missing from this file.
+`npm test` runs the tests. They ask no real model.
 
-```sh
-npm test
-```
+## Licence
 
-```text
-ℹ tests 85
-ℹ pass 85
-ℹ fail 0
-ℹ skipped 0
-```
-
-## Not built
-
-- A writer for Anthropic's Claude
-- Publishing for other people to use over a network
-
-## Licences
-
-The program is under the [MIT licence](LICENSE).
-
-| Part | Licence |
-| --- | --- |
-| Model `all-MiniLM-L6-v2` | Apache 2.0 |
-| `@huggingface/transformers` 4.3.2, `sharp` | Apache 2.0 |
-| `@modelcontextprotocol/server` 2.6.0, and `@modelcontextprotocol/client` 2.6.0 for the tests | Apache 2.0 |
-| `zod` 4.6.7 | MIT |
-| `onnxruntime-node` | MIT |
-| `libvips`, installed with `sharp` | LGPL 3.0 or later |
-| Other installed packages | MIT, Apache 2.0, BSD 3-Clause, ISC, CC0 |
-| Fonts Bricolage Grotesque and JetBrains Mono | SIL Open Font License 1.1, see [web/fonts](web/fonts/) |
-
-Packages and the model are fetched at the first start and are not part of this repository.
+[MIT](LICENSE). The fonts Bricolage Grotesque and JetBrains Mono are under the SIL Open Font License 1.1, see [web/fonts](web/fonts/).

@@ -3,24 +3,30 @@ import { request } from "node:http";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { loadDefaults } from "../src/config/load.js";
+import { openBrowser } from "../src/server/browser.js";
 import { createLimit } from "../src/server/limit.js";
 import { createPageServer } from "../src/server/server.js";
-import { createWriter } from "../src/writers/writers.js";
 
 const root = join(import.meta.dirname, "..");
 const defaults = loadDefaults(root);
-const settings = { ...defaults, server: { ...defaults.server, requestsPerMinute: 8, maxBodyBytes: 200, maxQuestionCharacters: 50 } };
-const passage = { file: "a.md", line: 1, heading: "A", text: "<b>text</b>", questions: ["secret"] };
+const settings = { ...defaults, server: { ...defaults.server, requestsPerMinute: 11, maxBodyBytes: 200, maxQuestionCharacters: 50 } };
+const reply = { kind: "answer", text: "Yes.", quote: "text", passage: { file: "a.md", line: 1, heading: "A", text: "<b>text</b>" } };
 
+const models = [
+  { id: "one", label: "One", ready: true, here: false, receiver: "someone", ask: async () => "from one" },
+  { id: "two", label: "Two", ready: true, here: true, receiver: "this computer", ask: async () => "from two" },
+  { id: "off", label: "Off", ready: false, here: false, receiver: "nobody", needs: "OFF_KEY" },
+];
 const server = createPageServer({
   settings,
   web: join(root, settings.folders.web),
-  decide: async (question) => {
+  answer: async (question, ask) => {
+    if (question === "by") return { ...reply, text: await ask() };
     if (question === "break") throw new Error("broken on purpose");
-    return { kind: "answer", reason: "model", passages: [passage] };
+    return reply;
   },
-  write: createWriter(settings.writer, settings.messages),
   topics: [],
+  findModels: async () => models,
 });
 let port;
 
@@ -56,16 +62,24 @@ describe("page server", () => {
       assert.equal((await call({ path })).status, 404, path);
     }
     const about = JSON.parse((await call({ path: "/settings" })).text);
-    assert.deepEqual(Object.keys(about).sort(), ["maxQuestionCharacters", "page", "texts", "topics", "worded"]);
+    assert.deepEqual(Object.keys(about).sort(), ["maxQuestionCharacters", "models", "page", "texts", "topics"]);
+    assert.deepEqual(about.models[2], models[2]);
+    assert.ok(about.models.every((model) => !("ask" in model)));
   });
 
   it("refuses requests addressed to another name", async () => {
     assert.equal((await call({ host: `evil.example:${port}` })).status, 403);
   });
 
-  it("answers with the passage and nothing else about it", async () => {
-    const reply = JSON.parse((await ask('{"question":"hello there"}')).text);
-    assert.deepEqual(reply, { kind: "answer", passages: [{ file: "a.md", line: 1, heading: "A", text: "<b>text</b>" }] });
+  it("asks the chosen model, by default the first, and tells which one answered", async () => {
+    assert.deepEqual(JSON.parse((await ask('{"question":"hello there"}')).text), { ...reply, by: "One" });
+    const chosen = JSON.parse((await ask('{"question":"by","model":"two"}')).text);
+    assert.deepEqual([chosen.text, chosen.by], ["from two", "Two"]);
+  });
+
+  it("never asks another model than the chosen one", async () => {
+    assert.equal((await ask('{"question":"by","model":"off"}')).status, 503);
+    assert.equal((await ask('{"question":"by","model":"nobody"}')).status, 503);
   });
 
   it("refuses what it cannot or will not read, then too many requests", async () => {
@@ -91,12 +105,12 @@ describe("a question sent in parts", () => {
     const own = createPageServer({
       settings: defaults,
       web: join(root, defaults.folders.web),
-      decide: async (question) => {
+      answer: async (question) => {
         heard = question;
-        return { kind: "unknown", reason: "model", passages: [] };
+        return { kind: "unknown" };
       },
-      write: createWriter(defaults.writer, defaults.messages),
       topics: [],
+      findModels: async () => models,
     });
     await new Promise((done) => own.listen(0, "127.0.0.1", done));
     const body = Buffer.from('{"question":"älä unohda"}');
@@ -126,3 +140,25 @@ describe("limit", () => {
   });
 });
 
+
+describe("opening the browser", () => {
+  const opened = (platform) => {
+    const calls = [];
+    const told = [];
+    const log = console.log;
+    console.log = (line) => told.push(line);
+    openBrowser(defaults.start, 4180, defaults.messages, { platform }, (program, args) => {
+      calls.push([program, ...args]);
+      return { on: () => {}, unref: () => {} };
+    });
+    console.log = log;
+    return { calls, told };
+  };
+
+  it("uses the command of the system, or tells the address", () => {
+    assert.deepEqual(opened("darwin").calls, [["open", "http://localhost:4180"]]);
+    assert.deepEqual(opened("win32").calls, [["cmd", "/c", "start", "http://localhost:4180"]]);
+    assert.deepEqual(opened("linux").calls, [["xdg-open", "http://localhost:4180"]]);
+    assert.match(opened("sunos").told[0], /localhost:4180/);
+  });
+});

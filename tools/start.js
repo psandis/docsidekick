@@ -1,50 +1,49 @@
-// One command from a fresh copy to the page: installs and fetches what is missing, then serves
-//   npm start
-import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+// Puts the parts together, serves the page and opens it
+//   npm start [-- --no-open]
 import { join } from "node:path";
-import { loadDefaults } from "../src/config/load.js";
-import { ensureModel } from "../src/install/model.js";
-import { missingPackages } from "../src/install/packages.js";
-import { trimInstall } from "../src/install/trim.js";
+import { createAnswerer, shown } from "../src/answer/answer.js";
+import { loadDefaults, loadKeys, loadSettings } from "../src/config/load.js";
+import { findModels } from "../src/model/model.js";
+import { chooseFolder, readFolder, unreadOwn } from "../src/reader/folder.js";
+import { openBrowser } from "../src/server/browser.js";
+import { createPageServer } from "../src/server/server.js";
 import { fill } from "../src/text/fill.js";
 
 const root = join(import.meta.dirname, "..");
 
-function atLeast(found, needed) {
-  const [a, b] = [found, needed].map((version) => version.split(".").map(Number));
-  for (let i = 0; i < b.length; i++) {
-    if (a[i] !== b[i]) return a[i] > b[i];
-  }
-  return true;
-}
-
 try {
-  const settings = loadDefaults(root);
-  const { messages, install, folders } = settings;
-  const { engines } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  const needed = engines.node.replace(/[^\d.]/g, "");
-  if (!atLeast(process.versions.node, needed)) {
-    throw new Error(fill(messages.nodeTooOld, { needed, found: process.versions.node }));
+  loadKeys(root);
+  const defaults = loadDefaults(root);
+  if (unreadOwn(root, defaults)) {
+    const kinds = defaults.documents.extensions.join(", ");
+    console.log(fill(defaults.messages.ownUnread, { folder: join(root, defaults.folders.own), kinds }));
   }
-
-  if (missingPackages(root, install.packages).length > 0) {
-    console.log(messages.installing);
-    const downloads = join(root, folders.cache, install.downloads);
-    // Windows runs npm through its shell, which would split a path that has spaces
-    const shell = process.platform === "win32";
-    const cache = shell ? `"${downloads}"` : downloads;
-    const done = spawnSync("npm", ["ci", "--cache", cache, "--no-audit", "--no-fund"], { cwd: root, stdio: "inherit", shell });
-    if (done.status !== 0) throw new Error(messages.installFailed);
-    // The downloaded packages are installed now: keeping them would only take space
-    rmSync(downloads, { recursive: true, force: true });
-    const removed = trimInstall(root, install, messages);
-    console.log(fill(messages.trimmed, { megabytes: Math.round(removed / 1e6) }));
-  }
-
-  await ensureModel(settings.model, join(root, folders.models), messages);
-  if (settings.start.openBrowser && !process.argv.includes("--no-open")) process.argv.push("--open");
-  await import("./serve.js");
+  const folder = chooseFolder(root, defaults);
+  const settings = loadSettings(root, folder);
+  const { messages, server: rules } = settings;
+  const { files, passages, skipped } = readFolder(folder, settings.documents, messages);
+  const find = () => findModels(settings, messages);
+  const ready = (await find()).filter((model) => model.ready);
+  const server = createPageServer({
+    settings,
+    web: join(root, settings.folders.web),
+    answer: createAnswerer(passages, settings.answer, settings.documents.questionPrefix, messages),
+    topics: passages.map(shown),
+    findModels: find,
+  });
+  server.on("error", (error) => {
+    console.error(error.code === "EADDRINUSE" ? fill(messages.portInUse, rules) : error.message);
+    process.exitCode = 1;
+  });
+  server.listen(rules.port, rules.host, () => {
+    console.log(fill(messages.started, rules));
+    console.log(fill(messages.read, { files: files.length, passages: passages.length, folder }));
+    for (const item of skipped) console.log(fill(messages.leftOut, item));
+    for (const model of ready) console.log(fill(model.here ? messages.modelHere : messages.modelReady, model));
+    if (ready.length === 0) console.log(messages.modelsNone);
+    console.log(messages.stop);
+    if (settings.start.openBrowser && !process.argv.includes("--no-open")) openBrowser(settings.start, rules.port, messages);
+  });
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

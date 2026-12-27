@@ -26,6 +26,12 @@ describe("README", () => {
     for (const file of ["start.command", "start.bat", "start.sh"]) assert.ok(readme.includes(file), file);
   });
 
+  it("names no file or folder of the program that is gone", () => {
+    for (const [, path] of readme.matchAll(/`((?:src|tools|tests|settings|web|content)\/[^`*<>\s]*)`/g)) {
+      if (path !== "settings/local.json") assert.ok(existsSync(join(root, path)), path);
+    }
+  });
+
   it("links only to files that exist", () => {
     for (const [, target] of readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) {
       assert.ok(existsSync(join(root, target)), target);
