@@ -4,6 +4,10 @@ Times are CET.
 
 ## 2026-12-27
 
+### 13:13 Checked in Claude Code
+
+- Claude Code 2.1.337 on macOS connected to the server with version 2 of the MCP library, searched the demo and answered one question with the right source. The README says so
+
 ### 13:09 Version 2 of the MCP library
 
 - Replaced `@modelcontextprotocol/sdk` 1.32.3 with `@modelcontextprotocol/server` 2.6.0, and `@modelcontextprotocol/client` 2.6.0 for the tests. Version 1 gets only fixes now

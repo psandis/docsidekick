@@ -172,7 +172,7 @@ All three only read. Restart the assistant after changing documents. Run `connec
 
 **The passages an assistant reads are sent to whoever runs its model.** Connect only documents that may be sent there.
 
-Checked on 2026-12-27 with the clients of versions 1 and 2 of the official MCP library. The printed command showed as connected in Claude Code on macOS on 2026-12-05, before the move to version 2. How well an assistant answers with it has not been measured, and other assistants have not been tried.
+Checked on 2026-12-27 with the clients of versions 1 and 2 of the official MCP library, and in Claude Code 2.1.337 on macOS, which connected, searched the demo and answered one question with the right source. How well an assistant answers with it has not been measured, and other assistants have not been tried.
 
 ## How good is it
 
