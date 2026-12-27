@@ -4,6 +4,10 @@ Times are CET.
 
 ## 2026-12-27
 
+### 13:00 Library update
+
+- Updated `hono`, which comes with the MCP library, from 4.13.23 to 4.13.28. It had a known fault of low severity in a part that docsidekick does not use
+
 ### 12:56 Tests on macOS
 
 - Two tests no longer fail when Finder has left a `.DS_Store` file in `src`. The program itself is unchanged
