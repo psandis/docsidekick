@@ -23,12 +23,14 @@ const source = join(import.meta.dirname, "..", "src");
 
 describe("parts", () => {
   it("are all named here", () => {
-    assert.deepEqual(readdirSync(source).sort(), Object.keys(ALLOWED).sort());
+    // Only folders are parts: Finder leaves a .DS_Store file here
+    const parts = readdirSync(source, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    assert.deepEqual(parts.map((entry) => entry.name).sort(), Object.keys(ALLOWED).sort());
   });
 
   it("take only from the parts they may", () => {
     for (const [part, allowed] of Object.entries(ALLOWED)) {
-      for (const file of readdirSync(join(source, part))) {
+      for (const file of readdirSync(join(source, part)).filter((name) => name.endsWith(".js"))) {
         const code = readFileSync(join(source, part, file), "utf8");
         for (const [, from] of code.matchAll(/(?:from\s+|import\()["'](\.[^"']+)["']/g)) {
           const other = posix.join(part, from).split("/")[0];

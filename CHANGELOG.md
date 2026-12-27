@@ -2,6 +2,12 @@
 
 Times are CET.
 
+## 2026-12-27
+
+### 12:56 Tests on macOS
+
+- Two tests no longer fail when Finder has left a `.DS_Store` file in `src`. The program itself is unchanged
+
 ## 0.1.0, 2026-12-05
 
 ### 22:28 Published

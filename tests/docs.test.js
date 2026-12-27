@@ -17,7 +17,9 @@ describe("README", () => {
   });
 
   it("describes every part and script", () => {
-    for (const part of readdirSync(join(root, "src"))) assert.ok(readme.includes(`\`src/${part}/\``), part);
+    // Only folders are parts: Finder leaves a .DS_Store file here
+    const parts = readdirSync(join(root, "src"), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    for (const { name } of parts) assert.ok(readme.includes(`\`src/${name}/\``), name);
     for (const name of Object.keys(JSON.parse(read("package.json")).scripts)) {
       assert.match(readme, new RegExp(`npm (run )?${name}\\b`), name);
     }
