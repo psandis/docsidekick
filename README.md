@@ -72,7 +72,7 @@ private/*.md, *.txt  ->  docsidekick  ->  the model you picked  ->  answer and q
 | Claude Code | With each question, through its command. It gets no tools, so it cannot open your files | Anthropic |
 | Claude API, OpenAI, Gemini, Grok | With each question, over https | That service |
 
-Every model also gets the same instructions: answer from these documents only, copy a quote exactly, and give no answer when the documents have none. They are in `answer.instructions` in `settings/defaults.json`.
+Every model also gets the same instructions: answer from these documents only, use the language of the question, copy a quote exactly, and give no answer when the documents have none. They are in `answer.instructions` in `settings/defaults.json`.
 
 ### Fixed answers
 
@@ -102,28 +102,53 @@ Open the menu **Answers from** above the question. Models that are ready can be 
 
 If you have not chosen, a model on this computer comes first when one is ready.
 
+### Which model for what
+
+| Your task | Use |
+| --- | --- |
+| The best answers, and the documents may go to Anthropic | Claude Haiku 5.5 |
+| Documents must stay on your computer, 18 GB of memory or more | `gemma4:12b` in Ollama, best of the local models measured, also in Finnish |
+| Documents must stay on your computer, less memory, in English | `qwen3.5:4b` in Ollama. Check the quote each time |
+| The same answer every time, such as opening hours | No model: a `Q:` line |
+| OpenAI, Gemini, Grok or a private service | Not measured. Run `npm run measure -- openai`, or another name, first |
+
+| Measured | Claude Haiku 5.5 | `gemma4:12b` | `qwen3.5:9b` | `qwen3.5:4b` |
+| --- | --- | --- | --- | --- |
+| English: answered from the right place | 29 to 31 of 32 | 27 of 32 | 18 of 32 | 23 of 32 |
+| English: answered a question that the documents do not cover | 0 of 25 | 5 of 25 | 0 of 25 | 3 of 25 |
+| Finnish: right answer | 25 of 25 | 23 of 25 | 19 of 25 | 15 of 25 |
+| Finnish: answered a question that the documents do not cover | 0 of 12 | 1 of 12 | 0 of 12 | 3 of 12 |
+| Usual time for an answer in Finnish | 3 s | 3 s | 2 s | 1 s |
+| Download | None | 7.7 GB | 6.6 GB | 4.0 GB |
+
+The local models were run once on a Mac with an M3 Pro and 18 GB of memory. The first answer takes up to 16 seconds. `gemma4:12b` used 8 to 10 GB of memory, which is tight beside a browser and an editor. Four of its six answers to questions the documents do not cover only said so in other words, and one was about the wrong subject. The Finnish questions are a separate small test, checked by reading the answers, and not part of `npm run measure`.
+
 ### On your own computer
 
 1. Install the newest [Ollama](https://ollama.com). Close its app if it opened: the next step starts it in another way.
-2. Start it in a terminal and leave that open.
+2. Start it in a terminal and leave that open. It has started when a line says `Listening on 127.0.0.1:11434`.
 
    macOS and Linux:
    ```sh
-   OLLAMA_CONTEXT_LENGTH=64000 OLLAMA_NO_CLOUD=1 ollama serve
+   OLLAMA_CONTEXT_LENGTH=64000 OLLAMA_NO_CLOUD=1 OLLAMA_KV_CACHE_DISK_SIZE=0 ollama serve
    ```
    Windows PowerShell:
    ```powershell
-   $env:OLLAMA_CONTEXT_LENGTH=64000; $env:OLLAMA_NO_CLOUD=1; ollama serve
+   $env:OLLAMA_CONTEXT_LENGTH=64000; $env:OLLAMA_NO_CLOUD=1; $env:OLLAMA_KV_CACHE_DISK_SIZE=0; ollama serve
    ```
 3. Fetch a model in another terminal, once:
    ```sh
-   ollama pull qwen3.5:4b
+   ollama pull gemma4:12b
    ```
 4. Start docsidekick, or reload its page, and pick the model marked "this computer".
 
-**What the two values do.** `OLLAMA_CONTEXT_LENGTH` is the room for your documents. Without it the room can be too small, and part of them is left out without a warning. 64000 has room for about 200,000 characters of English. For more text use a larger number, which needs more memory. `OLLAMA_NO_CLOUD` turns off Ollama's own cloud models, whose names end in `cloud`. docsidekick never marks those as "this computer".
+**What the three values do.** `OLLAMA_CONTEXT_LENGTH` is the room for your documents. Without it the room can be too small, and part of them is left out without a warning. 64000 has room for about 200,000 characters of English. For more text use a larger number, which needs more memory. `OLLAMA_NO_CLOUD` turns off Ollama's own cloud models, whose names end in `cloud`. docsidekick never marks those as "this computer". `OLLAMA_KV_CACHE_DISK_SIZE=0` keeps Ollama from saving the text it has handled, your documents included, in its own form on the disk. Without it, on a Mac, that is kept for a day after its last use and may take up to a tenth of the disk.
 
-**Which model?** Start with `qwen3.5:4b`, a 4 GB download. On a Mac with an M3 Pro and 18 GB of memory it answered a demo question with the right source in 12 seconds, and said "I do not know" to one the demo does not cover. That is only two questions, not a measurement. Any other model of Ollama appears in the menu once you have fetched it.
+**Which model?** `gemma4:12b` is the best of the three measured here. With less than 18 GB of memory try `qwen3.5:4b`, which is clearly weaker and words Finnish wrongly at times: a key "in a red box under the porch" became "under the sink". See [Which model for what](#which-model-for-what). Trust the quote, not the answer.
+
+**Always start Ollama with the line above first.** On a Mac, commands such as `ollama pull` and `ollama list` open the Ollama app when nothing is running, and the app does not use these values. If the line above says `address already in use`, the app is running: quit it from the menu bar and try again.
+
+Any other model of Ollama appears in the menu once you have fetched it.
 
 ### With a key
 
@@ -181,15 +206,15 @@ Leave out `keyVariable` if no key is needed; the service must then answer at `/m
 
 ## How good is it
 
-Measured on 2026-12-27 with Claude Haiku 5.5 through Claude Code, on the demo documents. Repeat it with `npm run measure`, or `npm run measure -- openai` for another model. It asks the model once for each question. Other models have not been measured, so measure yours before you rely on it.
+Measured on 2026-12-27 on the demo documents, in English, with Claude Haiku 5.5 through Claude Code. Local models are in [Which model for what](#which-model-for-what). Repeat it with `npm run measure`, or `npm run measure -- openai` for another model. It asks the model once for each question. Measure another model before you rely on it.
 
-| | 0.1, own search model | 0.2, checked Haiku |
+| | 0.1, own search model | Claude Haiku 5.5 |
 | --- | --- | --- |
-| Answered from the right place | 14 of 32 | 30 to 31 of 32, three runs |
-| Answered without a source in the documents | 3 of 17 | 0 of 25, every run |
+| Answered from the right place | 14 of 32 | 29 to 31 of 32, five runs |
+| Answered a question that the documents do not cover | 3 of 17 | 0 of 25, every run |
 | Installed size | 183 MB | under 1 MB |
 
-The two versions have different demo documents, so some of the questions differ too. The documents are short, and the instructions to the model were adjusted once after seeing these questions, so real use may be weaker. An answer took about 3 seconds.
+Versions 0.1 and 0.2 have different demo documents, so some of the questions differ too. The documents are short, and the instructions to the model were adjusted once after seeing these questions, so real use may be weaker. An answer from Haiku took about 3 seconds.
 
 **What the check does not do:** it proves that the quote is in the documents, not that the answer explains it correctly. Read the quote.
 

@@ -2,6 +2,16 @@
 
 Times are CET.
 
+## 0.2.1, 2026-12-27
+
+### 22:39 Answers in the language of the question
+
+- Every model is now told to answer in the language of the question and to leave the quote as it is
+- Claude Haiku 5.5 followed this in Finnish and answered ten test questions right. Before, three of its answers to Finnish questions were in English
+- The English demo questions went as before: 29 and 30 of 32 from the right place, and none of 25 without an answer was answered
+- The README tells which model suits which task, with measurements in English and Finnish. Of three local models `gemma4:12b` was the best: 27 of 32 in English and 23 of 25 in Finnish. `qwen3.5:9b` refused too much, and `qwen3.5:4b` words Finnish wrongly at times
+- The README starts Ollama so that it does not save handled documents on the disk, and warns that the Ollama app does not use these values
+
 ## 0.2.0, 2026-12-27
 
 ### 14:46 Version 0.2.0

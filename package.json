@@ -1,6 +1,6 @@
 {
   "name": "docsidekick",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Ask your own documents with any language model, also a local one. Every quote is checked against the documents. No packages to install.",
   "keywords": ["question-answering", "knowledge-base", "citations", "claude", "haiku", "ollama", "markdown", "zero-dependencies"],
   "homepage": "https://github.com/psandis/docsidekick#readme",

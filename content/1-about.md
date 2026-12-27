@@ -35,4 +35,4 @@ The program is free and open under the MIT licence. The model may cost money: wi
 Q: Which languages does it understand?
 Q: Does it work in Finnish?
 
-It understands the languages that the model understands, Finnish included. The answers have been measured in English only.
+It understands the languages that the model understands, Finnish included, and answers in the language of the question. The answers have been measured in English and, with a smaller test, in Finnish. Small models are weaker at Finnish.
