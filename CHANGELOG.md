@@ -4,6 +4,11 @@ Times are CET.
 
 ## 0.2.0, 2026-12-27
 
+### 14:46 Version 0.2.0
+
+- The README says plainly that every model gets your documents with each question and is told to answer from them only
+- To update from 0.1, run `git pull` and `npm start`, then choose a model
+
 ### 14:43 Choose who reads your documents
 
 - A menu on the page chooses the model, without a restart. The page says where the texts go and which model answered

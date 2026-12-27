@@ -48,7 +48,8 @@ The page opens at `http://localhost:4180` with a demo that answers questions abo
 ## Use your own documents
 
 1. Put `.md`, `.markdown` or `.txt` files in a folder called `private` inside the project. Git ignores it.
-2. Start again.
+2. Start docsidekick again. Your documents now replace the demo. Do this also after you change them.
+3. Ask. Whichever model you pick, it gets your documents with every question and is told to answer from them only. docsidekick then checks that its quote is really in them.
 
 **All of the documents and each question are sent to the model you use.** The page says who gets them. If they must not leave your computer, choose a model marked "this computer" **before you ask anything**.
 
