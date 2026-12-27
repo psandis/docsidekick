@@ -4,6 +4,11 @@ Times are CET.
 
 ## 2026-12-27
 
+### 13:01 Newest compatible libraries
+
+- Updated `@modelcontextprotocol/sdk` from 1.32.2 to 1.32.3, and ten packages that come with the libraries to their newest compatible versions
+- `hono` stays in version 4, because the MCP library does not accept version 5 yet
+
 ### 13:00 Library update
 
 - Updated `hono`, which comes with the MCP library, from 4.13.23 to 4.13.28. It had a known fault of low severity in a part that docsidekick does not use

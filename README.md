@@ -452,7 +452,7 @@ The program is under the [MIT licence](LICENSE).
 | --- | --- |
 | Model `all-MiniLM-L6-v2` | Apache 2.0 |
 | `@huggingface/transformers` 4.3.2, `sharp` | Apache 2.0 |
-| `@modelcontextprotocol/sdk` 1.32.2, `zod` 4.6.7 | MIT |
+| `@modelcontextprotocol/sdk` 1.32.3, `zod` 4.6.7 | MIT |
 | `onnxruntime-node` | MIT |
 | `libvips`, installed with `sharp` | LGPL 3.0 or later |
 | Other installed packages | MIT, Apache 2.0, BSD 3-Clause, ISC, CC0 |
