@@ -1,6 +1,6 @@
 {
   "name": "docsidekick",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ask your own documents. A small model on your computer finds the passage, shows the source, or says it does not know.",
   "keywords": ["rag", "semantic-search", "knowledge-base", "question-answering", "mcp", "local-ai", "offline", "markdown"],
   "homepage": "https://github.com/psandis/docsidekick#readme",

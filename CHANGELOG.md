@@ -2,7 +2,12 @@
 
 Times are CET.
 
-## 2026-12-27
+## 0.1.1, 2026-12-27
+
+### 13:16 Version 0.1.1
+
+- Gathers the changes of this day: version 2 of the MCP library, newer libraries, `hono` gone and tests that Finder does not disturb
+- To update, run `git pull` and `npm start`, which installs the new libraries. Restart a connected assistant
 
 ### 13:13 Checked in Claude Code
 
