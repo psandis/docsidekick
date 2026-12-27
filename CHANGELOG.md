@@ -4,10 +4,17 @@ Times are CET.
 
 ## 2026-12-27
 
+### 13:09 Version 2 of the MCP library
+
+- Replaced `@modelcontextprotocol/sdk` 1.32.3 with `@modelcontextprotocol/server` 2.6.0, and `@modelcontextprotocol/client` 2.6.0 for the tests. Version 1 gets only fixes now
+- `hono`, `express` and other web server packages that docsidekick never used are no longer installed: 84 packages in the lock file instead of 161
+- The installed libraries take 160 MB instead of 155 MB
+- The three tools work as before, also with a client of version 1
+
 ### 13:01 Newest compatible libraries
 
 - Updated `@modelcontextprotocol/sdk` from 1.32.2 to 1.32.3, and ten packages that come with the libraries to their newest compatible versions
-- `hono` stays in version 4, because the MCP library does not accept version 5 yet
+- `hono` stays in version 4, because version 1 of the MCP library does not accept version 5
 
 ### 13:00 Library update
 

@@ -1,4 +1,4 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { fill } from "../text/fill.js";
 
@@ -21,8 +21,8 @@ export function createToolServer({ settings, index, version }) {
         : passage.text,
   });
   const result = (value) => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }] });
-  const add = ({ name, title, description }, inputSchema, run) =>
-    server.registerTool(name, { title, description, inputSchema, annotations }, run);
+  const add = ({ name, title, description }, inputs, run) =>
+    server.registerTool(name, { title, description, inputSchema: z.object(inputs), annotations }, run);
 
   add(
     rules.search,

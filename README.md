@@ -28,7 +28,7 @@ It is a search that understands other wordings moderately well, not a chat model
 | What | Need |
 | --- | --- |
 | [Node.js](https://nodejs.org) | 22.12 or newer. Nothing else is installed by hand |
-| Disk | About 178 MB after the first start: libraries 155 MB, model 23 MB (measured on macOS) |
+| Disk | About 183 MB after the first start: libraries 160 MB, model 23 MB (measured on macOS) |
 | Memory | About 170 to 290 MB while running |
 | Network | Only for the first start |
 | Graphics card | Not needed |
@@ -172,7 +172,7 @@ All three only read. Restart the assistant after changing documents. Run `connec
 
 **The passages an assistant reads are sent to whoever runs its model.** Connect only documents that may be sent there.
 
-Checked on 2026-12-05 with the client of the official MCP library, and the printed command showed as connected in Claude Code on macOS. How well an assistant answers with it has not been measured, and other assistants have not been tried.
+Checked on 2026-12-27 with the clients of versions 1 and 2 of the official MCP library. The printed command showed as connected in Claude Code on macOS on 2026-12-05, before the move to version 2. How well an assistant answers with it has not been measured, and other assistants have not been tried.
 
 ## How good is it
 
@@ -452,7 +452,8 @@ The program is under the [MIT licence](LICENSE).
 | --- | --- |
 | Model `all-MiniLM-L6-v2` | Apache 2.0 |
 | `@huggingface/transformers` 4.3.2, `sharp` | Apache 2.0 |
-| `@modelcontextprotocol/sdk` 1.32.3, `zod` 4.6.7 | MIT |
+| `@modelcontextprotocol/server` 2.6.0, and `@modelcontextprotocol/client` 2.6.0 for the tests | Apache 2.0 |
+| `zod` 4.6.7 | MIT |
 | `onnxruntime-node` | MIT |
 | `libvips`, installed with `sharp` | LGPL 3.0 or later |
 | Other installed packages | MIT, Apache 2.0, BSD 3-Clause, ISC, CC0 |

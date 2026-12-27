@@ -2,7 +2,7 @@
 //   node tools/mcp.js [folder of documents]
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { createToolServer } from "../src/mcp/server.js";
 import { fill } from "../src/text/fill.js";
 import { openIndex, readDocuments, root } from "./documents.js";
